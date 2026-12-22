@@ -47,6 +47,16 @@
       "permanent": true
     },
     {
+      "source": "/case-studies/pave-breathing-grids/",
+      "destination": "/labs/breathing-grids/",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/pave-breathing-grids",
+      "destination": "/labs/breathing-grids/",
+      "permanent": true
+    },
+    {
       "source": "/case-studies/pave-blueprint/",
       "destination": "/case-studies/pave-new-look/",
       "permanent": true

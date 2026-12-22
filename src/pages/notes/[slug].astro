@@ -102,10 +102,10 @@ const noteParts = noteContentHtml
 
     <main id="top" class="note-page section-shell">
       <article>
-        <header class="note-header" data-reveal="rise" data-reveal-duration="340" data-reveal-page-enter="true">
+        <header class="note-header">
           <div class="note-header__utility">
             <nav class="note-page__back" aria-label="Notes">
-              <a href="/notes/"><span class="back-link__arrow" aria-hidden="true">←</span> All notes</a>
+              <a href="/notes/">Notes</a>
             </nav>
             <div class="note-header__meta">
               <time datetime={note.publishedAt}>{published}</time>
@@ -116,7 +116,7 @@ const noteParts = noteContentHtml
         </header>
 
         {(note.source === "local" || note.source === "local-published") && note.heroImage && !showWebCemetery && (
-          <figure class="note-hero-image" data-reveal="scan">
+          <figure class="note-hero-image">
             <img
               src={note.heroImage}
               alt={note.heroImageAlt ?? ""}
@@ -148,15 +148,15 @@ const noteParts = noteContentHtml
             {note.source === "substack" && note.sourceUrl ? (
               <>
                 <span>First published on Substack</span>
-                <a href={note.sourceUrl} target="_blank" rel="noreferrer" data-ascii-action="text">
-                  Read the original <span aria-hidden="true">↗</span>
+                <a href={note.sourceUrl} target="_blank" rel="noreferrer">
+                  Read the original
                 </a>
               </>
             ) : note.source === "legacy" && note.sourceUrl ? (
               <>
                 <span>From the traykov.cc archive</span>
-                <a href={note.sourceUrl} target="_blank" rel="noreferrer" data-ascii-action="text">
-                  Original file <span aria-hidden="true">↗</span>
+                <a href={note.sourceUrl} target="_blank" rel="noreferrer">
+                  Original file
                 </a>
               </>
             ) : (

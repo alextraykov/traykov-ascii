@@ -1,62 +1,13 @@
 ---
-import ProjectMark from "./ProjectMark.astro";
 import type { CaseStudy } from "../lib/content";
 
-const {
-  study,
-  index = 0,
-  action = "WIP",
-  href
-}: {
-  study: CaseStudy;
-  index?: number;
-  action?: string;
-  href?: string;
-} = Astro.props;
-
-const isSynapse = study.group.toLowerCase().includes("synapse");
-const isPave = `${study.group} ${study.title}`.toLowerCase().includes("pave");
-const meta = [study.status, study.readTime].filter(Boolean).join(" / ");
-const ariaAction = href ? `Open ${study.title} case study` : `${study.title} case study preview. Coming soon.`;
+// A row in the private collection: title, one sentence, and what it is.
+const { study, action = "Read case study", href }: { study: CaseStudy; action?: string; href: string } = Astro.props;
+const meta = [study.status, study.readTime].filter(Boolean).join(", ");
 ---
 
-<article
-  id={study.id}
-  class:list={[
-    "project-card",
-    href && "project-card--direct",
-    "project-card--construction",
-    isPave && "project-card--pave",
-    isSynapse && "project-card--synapsis"
-  ]}
-  data-reveal="rise"
-  data-reveal-delay={String(Math.min(index, 6) * 60)}
-  data-case-id={study.id}
->
-  <canvas
-    class="project-card__ascii-dispersal"
-    data-project-card-ascii-dispersal
-    aria-hidden="true"
-  ></canvas>
-  {href ? (
-    <a class="project-card__body" href={href} aria-label={ariaAction}>
-      <ProjectMark group={study.group} title={study.title} image={study.image} />
-      <div class="project-copy">
-        <span class="project-index" data-scramble data-scramble-trigger="hover">{String(index + 1).padStart(2, "0")} / {meta}</span>
-        <h3>{study.title}</h3>
-        {study.summary && <p>{study.summary}</p>}
-        <span class="construction-status" data-scramble data-scramble-trigger="hover">{action}</span>
-      </div>
-    </a>
-  ) : (
-    <div class="project-card__body" aria-label={ariaAction}>
-      <ProjectMark group={study.group} title={study.title} image={study.image} />
-      <div class="project-copy">
-        <span class="project-index" data-scramble data-scramble-trigger="hover">{String(index + 1).padStart(2, "0")} / {meta}</span>
-        <h3>{study.title}</h3>
-        {study.summary && <p>{study.summary}</p>}
-        <span class="construction-status" data-scramble data-scramble-trigger="hover">{action}</span>
-      </div>
-    </div>
-  )}
+<article id={study.id} class="project-card" data-case-id={study.id}>
+  <h3><a href={href} aria-label={`${action}: ${study.title}`}>{study.title}</a></h3>
+  {study.summary && <p>{study.summary}</p>}
+  {meta && <p class="project-card__meta">{meta}</p>}
 </article>

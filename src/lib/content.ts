@@ -459,13 +459,13 @@ function renderCaseStat(source: string): string {
     .filter(Boolean)
     .map((line) => {
       const [value = "", label = "", note = ""] = line.split("|").map((part) => part.trim());
-      return `<article class="case-stat"><strong data-count-up="${esc(value)}">${inlineMarkdown(
+      return `<article class="case-stat"><strong>${inlineMarkdown(
         value
       )}</strong><span>${inlineMarkdown(label)}</span>${note ? `<p>${inlineMarkdown(note)}</p>` : ""}</article>`;
     })
     .join("");
 
-  return `<section class="case-stats" data-reveal-group aria-label="${esc(
+  return `<section class="case-stats" aria-label="${esc(
     plainMarkdownText(title || "Key numbers")
   )}">${title ? `<p class="case-stats__label">${inlineMarkdown(title)}</p>` : ""}<div class="case-stats__grid">${items}</div></section>`;
 }
@@ -477,7 +477,7 @@ function renderCaseQuote(source: string): string {
   const quote = body.trim();
   const source_ = [attribution, role].filter(Boolean).map((part) => inlineMarkdown(part)).join(", ");
 
-  return `<figure class="case-pull-quote" data-reveal="rise"><blockquote>${inlineMarkdown(quote)}</blockquote>${
+  return `<figure class="case-pull-quote"><blockquote>${inlineMarkdown(quote)}</blockquote>${
     source_ ? `<figcaption><span>${source_}</span></figcaption>` : ""
   }</figure>`;
 }
@@ -509,10 +509,7 @@ function timelineDay(date: string): number | null {
   return Date.UTC(2001, month, Number(match[1])) / 86400000;
 }
 
-// Vertical timeline on a rail of day cells (component specimen 36 · B). Each event's mark sits on
-// its date line; under it hangs one 7 px cell per day until the next event, so the gaps show the
-// pace. The last event has no cells and the dotted spine stops at its mark. case-media.js lights
-// the cells and marks as the reader reaches them; without JS every entry and cell is at rest.
+// Vertical timeline: the date and the time since the last event on the left, what happened on the right.
 function timelineRelative(day: number | null, previous: number | null, index: number): string {
   if (index === 0) return "Start";
   if (day === null || previous === null) return "";
@@ -534,62 +531,34 @@ function renderCaseTimeline(source: string): string {
   const items = rows
     .map(([date = "", heading = "", note = ""], index) => {
       const day = days[index];
-      const next = index < rows.length - 1 ? days[index + 1] : null;
-      // One cell per day that passes before the next event; the last cell is the next event's day.
-      const count = day !== null && next !== null ? Math.max(0, Math.min(14, next - day)) : 0;
       const relative = timelineRelative(day, index > 0 ? days[index - 1] : null, index);
-      const rail = `<span class="case-timeline__rail" aria-hidden="true"><i class="cell case-timeline__mark" data-level="8"></i>${
-        count ? `<span class="case-timeline__days">${'<i class="cell case-timeline__day" data-level="3"></i>'.repeat(count)}</span>` : ""
-      }</span>`;
-      return `<li data-case-timeline-item>${rail}<div class="case-timeline__entry"><p class="case-timeline__when"><time data-scramble data-scramble-trigger="reveal">${inlineMarkdown(
-        date
-      )}</time>${relative ? `<span>${esc(relative)}</span>` : ""}</p><strong>${inlineMarkdown(heading)}</strong>${
+      return `<li><p class="case-timeline__when"><time>${inlineMarkdown(date)}</time>${
+        relative ? `<span>${esc(relative)}</span>` : ""
+      }</p><div class="case-timeline__entry"><strong>${inlineMarkdown(heading)}</strong>${
         note ? `<p>${inlineMarkdown(note)}</p>` : ""
       }</div></li>`;
     })
     .join("");
 
-  return `<section class="case-timeline" data-case-timeline aria-label="${esc(
-    plainMarkdownText(title)
-  )}"><ol>${items}</ol></section>`;
+  return `<section class="case-timeline" aria-label="${esc(plainMarkdownText(title))}"><ol>${items}</ol></section>`;
 }
 
-// Quote carousel. Rows: attribution | quote. case-media.js turns the list into a self-advancing
-// carousel with a meter per quote; without JS every quote stays readable as a list.
+// What people said, as a plain list. Rows: attribution | quote.
 function renderCaseQuotes(source: string): string {
   const { attrs, body } = parseInlineMetadata(source);
   const title = attrs.title ?? "What people said";
-  const rows = splitRows(body).filter((row) => row.length >= 2);
-  const slides = rows
+  const quotes = splitRows(body)
+    .filter((row) => row.length >= 2)
     .map(
-      ([attribution = "", ...rest], index) =>
-        `<li class="case-quotes__slide" data-case-quote-slide="${index}" role="group" aria-roledescription="slide" aria-label="${
-          index + 1
-        } of ${rows.length}"><blockquote>${inlineMarkdown(rest.join(" | "))}</blockquote><p class="case-quotes__by" data-scramble data-scramble-trigger="reveal">${inlineMarkdown(
-          attribution
-        )}</p></li>`
-    )
-    .join("");
-  const meters = rows
-    .map(
-      (_, index) =>
-        `<button type="button" class="case-quotes__meter" data-case-quote-go="${index}" aria-label="Quote ${index + 1} of ${
-          rows.length
-        }"><span></span></button>`
+      ([attribution = "", ...rest]) =>
+        `<li><blockquote>${inlineMarkdown(rest.join(" | "))}</blockquote><p>${inlineMarkdown(attribution)}</p></li>`
     )
     .join("");
 
-  return `<section class="case-quotes" data-case-quotes aria-roledescription="carousel" aria-label="${esc(
-    plainMarkdownText(title)
-  )}"><ol class="case-quotes__stage" aria-live="polite">${slides}</ol><div class="case-quotes__controls" data-case-quotes-controls hidden><div class="case-quotes__meters">${meters}</div><button type="button" class="case-quotes__step" data-case-quote-step="-1" aria-label="Previous quote">←</button><button type="button" class="case-quotes__step" data-case-quote-pause aria-pressed="false">Pause</button><button type="button" class="case-quotes__step" data-case-quote-step="1" aria-label="Next quote">→</button></div></section>`;
+  return `<ul class="case-quotes" aria-label="${esc(plainMarkdownText(title))}">${quotes}</ul>`;
 }
 
-// The grip's cell chevrons ("‹ ›", 5 × 3 cells), drawn in markup so they need no script.
-const SLIDER_GRIP = `<span class="case-slider__grip" aria-hidden="true"><span class="cell-icon" style="--cells: 5; --cell-size: 4px; --icon-cell: 4px">${[
-  0, 8, 0, 8, 0, 8, 0, 0, 0, 8, 0, 8, 0, 8, 0
-]
-  .map((level) => `<i class="cell cell--clear" data-level="${level}"></i>`)
-  .join("")}</span></span>`;
+const SLIDER_GRIP = `<span class="case-slider__grip" aria-hidden="true"><svg viewBox="0 0 24 16" focusable="false"><path d="M8 3 3 8l5 5M16 3l5 5-5 5" /></svg></span>`;
 
 // Drag-to-compare (component specimen 30 · B). Rows: label | src | tag. "{theme}" in a src is
 // swapped by the theme switch. The caption sits in the header row with the switch beside it.

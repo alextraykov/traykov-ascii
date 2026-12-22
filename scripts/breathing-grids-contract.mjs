@@ -5,28 +5,32 @@ const browser=await chromium.launch();
 let checked=0;
 try {
 // A completed fallback must never flash before the configured live canvas.
-for(const [route,width,reduced] of [['/',1280,false],['/case-studies/pave-breathing-grids/',390,false],['/case-studies/pave-breathing-grids/',390,true]]){
+for(const [route,width,reduced] of [['/labs/breathing-grids/',1280,false],['/labs/breathing-grids/',390,false],['/labs/breathing-grids/',390,true]]){
  const context=await browser.newContext({viewport:{width,height:1000},reducedMotion:reduced?'reduce':'no-preference'});
  const page=await context.newPage();let release;const gate=new Promise(resolve=>release=resolve);
  await page.addInitScript(()=>{
   if(window!==window.top)return;
   const configured=new Set();window.__gridFirstPaints=[];
   addEventListener('message',event=>{if(event.data?.channel==='breathing-grid'&&event.data.configured)configured.add(event.data.instance);});
-  new MutationObserver(()=>{
+  const look=()=>{
    document.querySelectorAll('[data-breathing-grid]').forEach(root=>{
     const frame=root.querySelector('iframe');
     if(!frame?.src||frame.hidden||getComputedStyle(frame).visibility!=='visible')return;
     const instance=new URL(frame.src).searchParams.get('instance');
     if(!window.__gridFirstPaints.some(p=>p.instance===instance))window.__gridFirstPaints.push({instance,configured:configured.has(instance)});
    });
-  }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','style']});
+  };
+  // Look at every frame: with reduced motion the change lands a frame after the style is set.
+  const watch=()=>{look();requestAnimationFrame(watch);};
+  requestAnimationFrame(watch);
  });
  await page.route('**/breathing-grids/*.html?*',async route=>{await gate;await route.continue();});
  await page.goto(base+route,{waitUntil:'domcontentloaded'});
  const root=page.locator('[data-breathing-grid]').first();await root.scrollIntoViewIfNeeded();await page.waitForTimeout(100);
  assert.equal(await root.locator('[data-grid-poster]').isVisible(),false,'slow load never displays a completed poster');
  assert.equal(await root.locator('iframe').isVisible(),false,'unconfigured iframe stays hidden');
- if(route==='/')await root.locator('[data-grid-variant="dither"]').click();
+ // The page opens on Blocks; choose another view while the first one is still loading.
+ await root.locator(`[data-grid-variant="${width===1280?'dither':'film'}"]`).click();
  release();await page.waitForFunction(()=>document.querySelector('[data-breathing-grid]').dataset.gridReady==='true');
  await page.waitForFunction(()=>window.__gridFirstPaints.length>0);
  const paints=await page.evaluate(()=>window.__gridFirstPaints);
@@ -35,12 +39,12 @@ for(const [route,width,reduced] of [['/',1280,false],['/case-studies/pave-breath
  const frame=page.frames().find(f=>/breathing-grids\/(film|dither)\.html/.test(f.url()));
  if(reduced)assert.ok(await frame.evaluate(()=>__film.status().finished&&__film.state.lattice===1),'first reduced-motion scene is the final wireframe');
  const src=await root.locator('iframe').getAttribute('src');
- await root.locator(`[data-grid-variant="${route==='/'?'dither':'film'}"]`).click();
+ await root.locator(`[data-grid-variant="${width===1280?'dither':'film'}"]`).click();
  assert.equal(await root.locator('iframe').getAttribute('src'),src,'selecting the active variant does not reload it');
  const playingBeforeStale=await root.getAttribute('data-grid-playing');
  await frame.evaluate(()=>parent.postMessage({channel:'breathing-grid',instance:'stale',configured:true,finished:true},'*'));
  await page.waitForTimeout(30);assert.equal(await root.locator('iframe').getAttribute('src'),src,'stale frame messages do not replace the current scene');
- if(route==='/')assert.equal(await root.getAttribute('data-grid-playing'),playingBeforeStale,'stale completion cannot pause the current variant');
+ if(width===1280)assert.equal(await root.getAttribute('data-grid-playing'),playingBeforeStale,'stale completion cannot pause the current variant');
  await root.locator('iframe').dispatchEvent('error');
  assert.equal(await root.locator('[data-grid-poster]').isVisible(),true,'load errors retain the still fallback');
  await context.close();
@@ -48,7 +52,7 @@ for(const [route,width,reduced] of [['/',1280,false],['/case-studies/pave-breath
 {
  const context=await browser.newContext({viewport:{width:390,height:1000}}),page=await context.newPage();
  await page.clock.install();await page.route('**/breathing-grids/*.html?*',route=>route.abort());
- await page.goto(base+'/case-studies/pave-breathing-grids/',{waitUntil:'domcontentloaded'});
+ await page.goto(base+'/labs/breathing-grids/',{waitUntil:'domcontentloaded'});
  const root=page.locator('[data-breathing-grid]');await root.scrollIntoViewIfNeeded();
  await page.waitForFunction(()=>document.querySelector('[data-grid-frame]').hasAttribute('src'));
  await page.clock.runFor(10100);
@@ -92,7 +96,7 @@ for (const [width,mode] of [[1440,'normal'],[390,'normal'],[320,'dark'],[390,'re
  const context=await browser.newContext({viewport:{width,height:1000},javaScriptEnabled:mode!=='nojs',reducedMotion:mode==='reduced'?'reduce':'no-preference'});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message);});
  if(mode==='dark')await page.addInitScript(()=>{if(window===window.top)localStorage.setItem('traykov-color-theme','dark');});
- await page.goto(base+'/case-studies/pave-breathing-grids/');
+ await page.goto(base+'/labs/breathing-grids/');
  const root=page.locator('[data-breathing-grid]');await root.scrollIntoViewIfNeeded();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'horizontal overflow');
  if(mode==='nojs'){
@@ -103,6 +107,8 @@ for (const [width,mode] of [[1440,'normal'],[390,'normal'],[320,'dark'],[390,'re
    await root.locator('[data-grid-frame]').waitFor({state:'visible'});
    const child=()=>page.frames().find(f=>f.url().includes('/breathing-grids/film.html')||f.url().includes('/breathing-grids/blocks.html')||f.url().includes('/breathing-grids/dither.html'));
    await page.waitForFunction(()=>document.querySelector('[data-breathing-grid]').dataset.gridReady==='true');
+   await root.locator('[data-grid-variant="film"]').click();
+   await page.waitForFunction(()=>document.querySelector('[data-grid-frame]').src.includes('film.html')&&document.querySelector('[data-breathing-grid]').dataset.gridReady==='true');
    assert.equal(await root.locator('iframe').evaluate(e=>e.getBoundingClientRect().right<=innerWidth),true,'canvas fits viewport');
    const before=await child().evaluate(()=>document.querySelector('canvas').toDataURL());
    await root.locator('[data-grid-stage="timing"]').click();await root.locator('input').fill('35');

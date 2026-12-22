@@ -729,7 +729,6 @@ Do not:
 - `src/components/ObjTurntable.astro` — semantic and visual layer structure.
 - `src/styles/global.css` — turntable colors, underprint, typography, theme, and reduced motion.
 - `src/pages/index.astro` — approved homepage configuration.
-- `src/scripts/motion/scramble.js` — canonical text decode ramp.
 - `src/scripts/motion/index.js` — bilingual identity decode.
 - `src/pages/playground.astro` — existing renderer-tuning playground.
 - `src/pages/component-preview.astro` — production component catalogue and responsive fixture stages.

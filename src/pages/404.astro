@@ -22,14 +22,9 @@ import "../styles/global.css";
 
     <main id="top" class="not-found section-shell">
       <div class="not-found__field cells" aria-hidden="true" data-not-found-field></div>
-      <span class="not-found__rule" aria-hidden="true"></span>
       <p class="visually-hidden">Error 404</p>
       <h1>This page isn’t here.</h1>
-      <p class="not-found__lede">The link may be old. The work and the notes are a good place to start.</p>
-      <div class="not-found__actions">
-        <a href="/#work" data-ascii-action="secondary">Go to the work</a>
-        <a href="/notes/" data-ascii-action="text">Read the notes <span aria-hidden="true">→</span></a>
-      </div>
+      <p class="not-found__lede">The link may be old. Try <a href="/#work">the work</a> or <a href="/notes/">the notes</a>.</p>
     </main>
 
     <SiteFooter />
@@ -38,7 +33,7 @@ import "../styles/global.css";
     <script>
       import { createCells, runField, setLevel, curves } from "../scripts/motion/cells.js";
 
-      // "404" drawn in 5 × 7 glyphs on 23 columns of 7 px cells (8 px pitch). It resolves in reading
+      // "404" drawn in 5 × 7 glyphs on 17 columns of 7 px cells (8 px pitch). It resolves in reading
       // order, one column per 40 ms tick (about 0.9 s); with motion off the final frame shows at once.
       const GLYPHS = {
         "4": ["1...1", "1...1", "1...1", "11111", "....1", "....1", "....1"],
@@ -47,7 +42,7 @@ import "../styles/global.css";
       const host = document.querySelector("[data-not-found-field]");
       if (host instanceof HTMLElement) {
         const rows = 7;
-        const cols = 23;
+        const cols = 17;
         const glyphs = Array.from({ length: rows }, (_, row) =>
           ["4", "0", "4"].map((char) => GLYPHS[char][row]).join(".")
         );

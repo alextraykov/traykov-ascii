@@ -9,23 +9,6 @@ import "../styles/global.css";
 
 const trailFallbackImages = imageTrailImages.slice(0, 4);
 
-const writingAndInterviews = [
-  {
-    title: "A conversation with Mode Remote",
-    body: "An interview about my path into product design, the work behind the work, and what I have learned along the way.",
-    href: "https://moderemote.com/interviews/alexander-traykov",
-    cta: "Read the interview",
-    external: true
-  },
-  {
-    title: "Notes from Alexander Traykov",
-    body: "Essays and working notes on product design, teams, craft, and the ideas I keep returning to.",
-    href: "/notes/",
-    cta: "Read my writing",
-    external: false
-  }
-];
-
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
@@ -43,7 +26,7 @@ const structuredData = {
 <html lang="en">
   <head>
     <SiteHead
-      title="About Alexander Traykov — AI Product Designer & UX Lead"
+      title="About Alexander Traykov, AI product designer and UX lead"
       description="About Alexander Traykov, an AI product designer and UX lead working across enterprise software, design systems, and design engineering."
       path="/about/"
       structuredData={structuredData}
@@ -55,74 +38,43 @@ const structuredData = {
     <SiteNav active="about" />
 
     <main id="top" class="about-page">
-      <section class="about-hero about-hero--trail" aria-labelledby="about-title">
-        <DitherImageTrail
-          images={imageTrailImages}
-          label="Interactive ASCII gallery from Alexander's life and work"
-          autoCycle
-        />
-        <div class="about-trail-fallback" aria-hidden="true" data-about-trail-fallback>
-          {trailFallbackImages.map((src, index) => (
-            <img
-              src={src}
-              alt=""
-              aria-hidden="true"
-              decoding="async"
-              loading={index === 0 ? "eager" : "lazy"}
-            />
-          ))}
+      <section class="about-intro section-shell" aria-labelledby="about-title">
+        <div class="about-intro__copy">
+          <h1 id="about-title">Greetings, friends.</h1>
+          <p>
+            I’m Alexander and I am a human. I take care of my three kids, do my best to be a good husband, and for the past 13 years I’ve been doing a lot of design.
+          </p>
+          <p>
+            At Quickbase I lead, manage, and stay hands-on with the work. I still get properly excited when a discussion about AI turns into a product question.
+          </p>
+          <p>
+            At 17, my teacher trusted me with a Sofia Philharmonic poster. Seeing it around the city made design feel like a real job. I’ve followed that thread from eCommerce and mobile to automation and AI.
+          </p>
+          <p>
+            Outside work, I’m an energetic, underslept father. I hike, bike, fight under controlled conditions as a purple belt in Brazilian Jiu-Jitsu, drink too much coffee, and try to make my wife and kids laugh.
+          </p>
+          <ul class="about-intro__links">
+            <li><a href="/cv/">CV</a></li>
+            <li><a href="https://moderemote.com/interviews/alexander-traykov">Interview with Mode Remote</a></li>
+          </ul>
         </div>
-        <div class="about-hero-copy" data-reveal="rise" data-reveal-duration="340" data-reveal-page-enter="true">
-          <h1 id="about-title" class="about-title about-title--trail">
-            <span>Product design,</span>
-            <span>close to the work.</span>
-          </h1>
-        </div>
-      </section>
-
-      <section class="about-grid section-shell" aria-labelledby="story-title" data-reveal="rise">
-        <div class="about-copy">
-          <h2 id="story-title">Greetings, friends.</h2>
-          <div class="about-copy__body">
-            <p>
-              I’m Alexander and I am a human. I take care of my three kids, do my best to be a good husband, and for the past 13 years I’ve been doing a lot of design.
-            </p>
-            <p>
-              At Quickbase I lead, manage, and stay hands-on with the work. I still get properly excited when a discussion about AI turns into a product question.
-            </p>
-            <p>
-              At 17, my teacher trusted me with a Sofia Philharmonic poster. Seeing it around the city made design feel like a real job. I’ve followed that thread from eCommerce and mobile to automation and AI.
-            </p>
-            <p>
-              Outside work, I’m an energetic, underslept father. I hike, bike, fight under controlled conditions as a purple belt in Brazilian Jiu-Jitsu, drink too much coffee, and try to make my wife and kids laugh.
-            </p>
+        <div class="about-intro__photos">
+          <DitherImageTrail
+            images={imageTrailImages}
+            label="Photos from Alexander's life and work, drawn in ASCII"
+            autoCycle
+          />
+          <div class="about-trail-fallback" aria-hidden="true" data-about-trail-fallback>
+            {trailFallbackImages.map((src, index) => (
+              <img
+                src={src}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                loading={index === 0 ? "eager" : "lazy"}
+              />
+            ))}
           </div>
-        </div>
-      </section>
-
-      <section id="writing" class="about-published section-shell" aria-labelledby="published-title" data-reveal="rise">
-        <div class="section-heading about-published__heading">
-          <h2 id="published-title">Things I’ve written and talked about.</h2>
-        </div>
-
-        <div class="published-list" data-reveal-group>
-          {writingAndInterviews.map((item) => (
-            <article class="published-item">
-              <h3>{item.title}</h3>
-              <p class="published-item__body">{item.body}</p>
-                <a
-                  href={item.href}
-                  target={item.external ? "_blank" : undefined}
-                  rel={item.external ? "noreferrer" : undefined}
-                  data-ascii-action="secondary"
-                  data-ascii-stream
-                  data-ascii-burst
-                >
-                <span>{item.cta}</span>
-                <span aria-hidden="true">{item.external ? "↗" : "→"}</span>
-              </a>
-            </article>
-          ))}
         </div>
       </section>
     </main>

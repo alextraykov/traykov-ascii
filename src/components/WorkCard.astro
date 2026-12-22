@@ -1,0 +1,34 @@
+---
+import OverviewVideo from "./OverviewVideo.astro";
+import type { HomeWorkItem } from "../lib/home-work";
+
+type Props = {
+  item: HomeWorkItem;
+  // The first study on the page: full width, and loaded straight away.
+  lead?: boolean;
+};
+
+const { item, lead = false }: Props = Astro.props;
+const { study, media, title, sentence } = item;
+---
+
+<article class:list={["work-card", lead && "work-card--lead"]} data-work-card={study.id}>
+  <div class="work-card__media">
+    {media.kind === "video" ? (
+      <OverviewVideo video={media} studyTitle={title} bare />
+    ) : (
+      <img
+        src={media.src}
+        alt={media.alt}
+        width={media.width}
+        height={media.height}
+        loading="lazy"
+        decoding="async"
+      />
+    )}
+  </div>
+  <div class="work-card__copy">
+    <h3 class="work-card__title"><a href={study.href} data-work-link>{title}</a></h3>
+    <p>{sentence}</p>
+  </div>
+</article>

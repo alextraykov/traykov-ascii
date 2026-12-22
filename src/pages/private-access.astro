@@ -20,9 +20,8 @@ import "../styles/global.css";
 
     <main id="top" class="private-access section-shell">
       <section class="private-access__panel" aria-labelledby="private-access-title">
-        <p>Private work</p>
-        <h1 id="private-access-title">Password required</h1>
-        <p data-private-access-message>Enter the shared password to view selected private work.</p>
+        <h1 id="private-access-title">Private work</h1>
+        <p data-private-access-message>Enter the shared password to open it.</p>
         <form action="/api/private-work?action=login" method="post">
           <input type="hidden" name="returnTo" value="" />
           <label for="private-access-password">Password</label>
@@ -34,7 +33,7 @@ import "../styles/global.css";
             required
             maxlength="512"
           />
-          <button type="submit" data-ascii-action="primary">Continue</button>
+          <button type="submit" class="button">Continue</button>
         </form>
         <p class="private-access__note">Access expires automatically. You can lock the collection from any private page.</p>
       </section>

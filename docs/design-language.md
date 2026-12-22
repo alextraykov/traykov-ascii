@@ -2,51 +2,44 @@
 
 ## Thesis
 
-The portfolio is a printed terminal: black ink, paper grain, ASCII texture, square geometry, direct labels, and motion that feels like a system coming online rather than a marketing page.
+The work is the loudest thing on the page. A visitor comes to see product design, so the site around it stays quiet: one sans, paper and ink, hairlines, and a lot of space.
+
+The glyph language is Alexander's own, and it has a place: the portrait on home, the photos on About, the 404 page and Labs. It says who made the site. It never frames, decorates or explains the product work, because next to a real product screen it reads as a costume.
+
+## Two registers
+
+| | Site | Labs and tools |
+| --- | --- | --- |
+| Type | Geist Sans, sentence case | Departure Mono headings on an 11px grid, Geist Sans for reading |
+| Motion | One moving thing per page | Stepped cells, dither press, loaders |
+| Hover | Colour or an underline | Markers and cells |
+| Buttons | `.button` | `data-ascii-action` |
+| Runtime | `motion/index.js` | `motion/labs.js` |
 
 ## Tokens
 
-Use `:root` in `src/styles/global.css` for color, spacing, timing, shadows, z-index, and radius. Do not invent one-off values when a token exists.
+Everything comes from `:root` in `src/styles/global.css`.
 
-- Easings: `--ease-out-expo`, `--ease-in-expo`, `--ease-snap`.
-- Durations: `--dur-1` through `--dur-6`.
-- Staggers: `--stagger-1` through `--stagger-4`.
-- Spacing: `--space-1` through `--space-6`.
-- Shape: square by default through `--radius-0`; pills only for deliberately pill-shaped controls.
+- Type: `--type-title-1` to `--type-title-3`, `--type-lede`, `--type-body`, `--type-label`. Headings are weight 500 with slightly tight tracking.
+- Reading measure: `--measure`. Figures may be wider than text; text is never wider than the measure.
+- Space: `--space-1` to `--space-8`. Sections are separated by `--space-7` or `--space-8`, and by one hairline at most.
+- Shape: `--radius-0`. Shadows are not used on the site.
 
-## Motion Primitives
+## Structure
 
-- Reveal: opacity, translateY, and small blur on below-fold elements.
-- Scan: one-pixel line draw for headings, TOC active bars, and separators.
-- Scramble: canonical ASCII ramp `" .:+*#%@"`.
-- Rise-stagger: grouped child reveal using `data-reveal-group`.
-- Blink: caret and terminal-state emphasis with `steps(2)`.
+- Home: who, then Pave (three case studies), then the other work (three), then Notes and Labs as plain lists.
+- Every case study is one click from home and ends with the next one.
+- A case study opens with its name, one sentence, four facts and a full-width picture. The table of contents stays beside the text on desktop and folds into a bar on a phone.
+- Experiments go to Labs, even when they were made for a product.
 
-The portfolio's expressive interaction language is **structural dispersal**: source structure becomes glyph structure, proximity applies pressure, velocity can detach real glyphs, energy loss steps down an ordered character ramp, a faint underprint preserves memory, and recovery restores the original structure. The homepage portrait is the canonical reference. See [`turntable-ascii-interaction-language.md`](./turntable-ascii-interaction-language.md).
+## Writing
 
-Use structural dispersal in levels. Text decode is appropriate for navigation and labels; erosion and trail are appropriate for selected cards and media; full sampled-field dispersal is reserved for hero objects and other high-value surfaces. Do not make every component explode.
+Headings say what was done. Captions add something the picture does not show. Labels name things. The voice rules are in `AGENTS.md`.
 
-Timeline: page enter starts at 0ms, nav enters around 520ms, reveal gate activates after setup, and scroll effects write `--scroll-progress` plus `--hero-exit`.
+## Accessibility and motion
 
-## Components
+Everything is readable without JavaScript, without WebGL and with reduced motion. Content is never hidden while it waits for a script. Standalone controls are at least 44px on a phone.
 
-- `ProjectCard.astro`: direct route card, hover lift, block shadow, Synapse identity layer.
-- `SiteFooter.astro`: global route footer and shared motion import.
-- Case pages: `case-progress`, reading tools, sibling nav, and `.case-study-body` typography form the long-read system.
-- Figures: `.case-image`, `.case-video-copy`, `.case-image-grid`, and `.case-cover` share caption and hover behavior.
+## Keeping it this way
 
-## Case Identity
-
-Per-study identity is a feature, not inconsistency. Use scoped attributes like `body[data-case-theme="synapse"]` to layer accent color, progress, TOC, figure, and quote treatments over the shared system. Do not flatten the Synapse dark-neon treatment.
-
-## MDX Authoring
-
-The renderer is intentionally constrained. Prefer short headings, line-based custom fences, and explicit evidence. `case-stat` is for measured signals or concrete artifacts. `case-quote` is for a principle or decision line that deserves visual weight. `case-timeline` is optional and only for compact sequences.
-
-## Accessibility And Motion
-
-Everything must be readable with JavaScript disabled. `html[data-motion="ready"]` is the only hidden-state gate. Reduced motion disables parallax, progress motion, reveal transitions, count-up, and scramble animation.
-
-## Deferred
-
-Deferred ideas: before/after slider, lightbox, and View Transitions API expansion. Do not add these unless requested.
+The loops in `.claude/skills/site-loops/SKILL.md` and the budgets in `scripts/audit-loops.mjs` hold the site to this. `turntable-ascii-interaction-language.md` covers the portrait and the Labs turntables.

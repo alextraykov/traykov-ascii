@@ -75,7 +75,7 @@ const playgroundDiagrams = [
 
     <main class="playground-shell">
       <h1 id="playground-title" class="visually-hidden">ASCII shader playground</h1>
-      <section class="playground-stage" aria-label="ASCII shader playground" data-reveal="rise" data-reveal-duration="340" data-reveal-page-enter="true">
+      <section class="playground-stage" aria-label="ASCII shader playground">
         <p class="visually-hidden">Choose a preview and adjust its render settings in the controls that follow.</p>
         <div class="playground-ascii" data-ascii-playground>
           <canvas aria-hidden="true"></canvas>
@@ -380,6 +380,7 @@ const playgroundDiagrams = [
     <script is:inline src="/ascii-playground.js"></script>
     <script>
       import "../scripts/motion/index.js";
+      import "../scripts/motion/labs.js";
       import { registerTurntables } from "../scripts/turntable-loader.js";
 
       registerTurntables(

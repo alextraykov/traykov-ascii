@@ -1,0 +1,76 @@
+---
+import BreathingGrid from "../../components/BreathingGrid.astro";
+import SiteAnalytics from "../../components/SiteAnalytics.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHead from "../../components/SiteHead.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import "../../styles/global.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SiteHead
+      title="Breathing grids, a Labs experiment by Alexander Traykov"
+      description="Two background explorations for Pave, built from one square module: Blocks and Pixel dither. Neither shipped. Turn the shapes and take a cell apart."
+      path="/labs/breathing-grids/"
+      image="/case-studies/media/breathing-grids-film-poster.jpg"
+      imageAlt="Modular green blocks, discs and arches arranged on a construction grid."
+    />
+    <script src="/page-transitions.js" defer></script>
+  </head>
+  <body class="labs-tool-page breathing-grids-page">
+    <SiteNav active="labs" />
+
+    <main id="top" class="labs-tool-shell section-shell">
+      <header class="labs-tool-hero">
+        <a href="/labs/">Labs</a>
+        <h1>Breathing grids</h1>
+        <p>
+          Two backgrounds I explored for Pave. Neither shipped, so they live here. Click a cell to turn its shape, or
+          open one to see how it is built.
+        </p>
+      </header>
+
+      <BreathingGrid id="breathing-grid" initialVariant="blocks" />
+
+      <div class="breathing-grids-notes">
+        <section id="blocks" aria-labelledby="blocks-title">
+          <h2 id="blocks-title">Blocks</h2>
+          <p>
+            Every shape shares one square module. Quarters and halves come from the same circles; bars and arches take
+            whole multiples of the same unit. Edges land on device pixels, so the composition can change without opening
+            seams.
+          </p>
+          <p>
+            Squares unfold, arcs sweep and discs grow. One delay, ordered from the corner, ties the three motions
+            together.
+          </p>
+        </section>
+        <section id="pixel-dither" aria-labelledby="pixel-dither-title">
+          <h2 id="pixel-dither-title">Pixel dither</h2>
+          <p>
+            The same tiling on an ordered pixel grid. A two-colour Bayer-8 threshold shades the domes, rims and short
+            shadows, so there is depth without another palette.
+          </p>
+          <p>Turning a shape dissolves it into its new position. The cursor brightens the pixels it crosses.</p>
+        </section>
+        <section id="colour" aria-labelledby="colour-title">
+          <h2 id="colour-title">Colour</h2>
+          <p>
+            Red is kept for small figures and never fills a cell. In dark mode the grounds turn into dark surfaces and
+            the figures carry the greens.
+          </p>
+        </section>
+      </div>
+
+      <p class="labs-tool-next">
+        What did ship: <a href="/case-studies/pave-new-look/">Pave’s new look</a>
+      </p>
+    </main>
+
+    <SiteFooter />
+    <script>import "../../scripts/motion/labs.js";</script>
+    <SiteAnalytics />
+  </body>
+</html>

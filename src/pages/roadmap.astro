@@ -7,50 +7,24 @@ import "../styles/global.css";
 
 const phases = [
   {
-    code: "00",
-    state: "DONE",
-    title: "FOUNDATION",
-    items: [
-      "Pave + Synapse",
-      "Contact + booking",
-      "Labs + ASCII Studio",
-      "Vercel pageviews"
-    ]
+    state: "Next",
+    title: "Navigation",
+    items: ["Copy a link to a section", "Related case, note and lab", "Full-site search"]
   },
   {
-    code: "01",
-    state: "DONE",
-    title: "NOTES",
-    items: [
-      "[LIVE] Substack → /notes/ sync",
-      "[LIVE] Full-text search",
-      "[LIVE] RSS"
-    ]
+    state: "Later",
+    title: "Archive",
+    items: ["A page for what I’m doing now", "Browse by topic, year and type"]
   },
   {
-    code: "02",
-    state: "NOW",
-    title: "NAVIGATION",
-    items: [
-      "Copy section link",
-      "Related case / note / lab",
-      "Content events",
-      "Full-site search",
-      "Continue reading if useful"
-    ]
+    state: "Done",
+    title: "Notes",
+    items: ["Substack sync", "Full-text search", "RSS"]
   },
   {
-    code: "03",
-    state: "LATER",
-    title: "LIVING ARCHIVE",
-    items: [
-      "/now/",
-      "Spotify (cached)",
-      "/archive/",
-      "Browse by topic / year / type",
-      "Command palette",
-      "Content graph + feeds"
-    ]
+    state: "Done",
+    title: "Foundation",
+    items: ["Pave and Synapse-Sys case studies", "Contact and booking", "Labs and ASCII Studio"]
   }
 ];
 ---
@@ -59,7 +33,7 @@ const phases = [
 <html lang="en">
   <head>
     <SiteHead
-      title="Site Roadmap — Alexander Traykov"
+      title="Roadmap — Alexander Traykov"
       description="Current and planned additions to traykov.cc."
       path="/roadmap/"
     />
@@ -68,61 +42,25 @@ const phases = [
   <body data-page-type="roadmap">
     <SiteNav />
 
-    <main id="top" class="site-plan section-shell">
-      <header class="site-plan__header" data-reveal="rise" data-reveal-duration="340" data-reveal-page-enter="true">
-        <p>ROADMAP.LOG</p>
-        <h1>SITE ROADMAP</h1>
-        <dl>
-          <div>
-            <dt>UPDATED</dt>
-            <dd>2026-07</dd>
-          </div>
-          <div>
-            <dt>CURRENT</dt>
-            <dd>02 / NAVIGATION</dd>
-          </div>
-          <div>
-            <dt>FORMAT</dt>
-            <dd>SEQUENCE, NO DATES</dd>
-          </div>
-        </dl>
+    <main id="top" class="section-shell">
+      <header class="page-head">
+        <h1>Roadmap</h1>
+        <p>What’s next for this site. The order may change.</p>
       </header>
 
-      <div class="site-plan__signal" aria-label="Two of four roadmap phases are complete. Phase two is current." data-reveal="scan">
-        <span data-state="done">00&nbsp;&nbsp;[XXXXXXXX]</span>
-        <span data-state="done">01&nbsp;&nbsp;[XXXXXXXX]</span>
-        <span data-state="now">02&nbsp;&nbsp;[&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;]</span>
-        <span>03&nbsp;&nbsp;[........]</span>
-      </div>
-
-      <section class="site-plan__queue" aria-label="Roadmap phases">
+      <ol class="roadmap-list">
         {phases.map((phase) => (
-          <article
-            id={`phase-${phase.code}`}
-            class="site-plan__phase"
-            data-state={phase.state.toLowerCase()}
-            data-reveal="rise"
-          >
-            <div class="site-plan__phase-label">
-              <span>{phase.code}</span>
-              <strong>[{phase.state}]</strong>
+          <li>
+            <span class="roadmap-list__state">{phase.state}</span>
+            <div>
+              <h2>{phase.title}</h2>
+              <ul>
+                {phase.items.map((item) => <li>{item}</li>)}
+              </ul>
             </div>
-            <h2>{phase.title}</h2>
-            <ol>
-              {phase.items.map((item, index) => (
-                <li>
-                  <span>{phase.code}.{String(index + 1).padStart(2, "0")}</span>
-                  <p>{item}</p>
-                </li>
-              ))}
-            </ol>
-          </article>
+          </li>
         ))}
-      </section>
-
-      <p class="site-plan__note">
-        ORDER MAY CHANGE. DONE MEANS LIVE.
-      </p>
+      </ol>
     </main>
 
     <SiteFooter />

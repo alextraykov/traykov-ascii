@@ -15,6 +15,7 @@
     "test:private-work": "node --test tests/private-work.test.mjs",
     "check:private-work": "npm run build && node scripts/private-work-browser.mjs",
     "check:presenting-in-code": "npm run build && node scripts/run-browser-check.mjs scripts/presenting-in-code-browser.mjs",
+    "audit:loops": "node scripts/run-browser-check.mjs scripts/audit-loops.mjs",
     "audit:visual": "node scripts/run-browser-check.mjs scripts/visual-audit.mjs",
     "audit:routes": "node scripts/run-browser-check.mjs scripts/route-audit.mjs",
     "audit:performance": "node scripts/run-browser-check.mjs scripts/performance-audit.mjs",

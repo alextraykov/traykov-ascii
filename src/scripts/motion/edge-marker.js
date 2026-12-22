@@ -1,26 +1,21 @@
-// Edge marker (picks, footer hybrid "cell grids but lighter"): a column of 7 px cells on an 8 px
+// Edge marker: on the 36 px buttons of the Labs tool panels, a column of 7 px cells on an 8 px
 // pitch, 4 px wide, on the row's left edge. On pointer hover it arrives top to bottom through
 // levels 3 → 8 in two steps of 30 ms, the start of each cell spread on an ease-out over 60 ms
 // (about 120 ms in all), and the label steps 8 px aside in one step. Keyboard focus lands it at 8
-// at once. It leaves at once. The motion control is never a host: its contract forbids extra
-// visible children and transforms.
-// Tool panels (picks batch 3, hybrid A look + B interactions) use the same column on their 36 px
-// buttons: 4 cells of 7 px. Tool scripts rewrite some button words with textContent ("Copied",
+// at once. It leaves at once. Tool scripts rewrite some button words with textContent ("Copied",
 // "Play motion"), so the host repairs its column, fill layer and label after such a rewrite.
 import { createCells, curves, runField, setLevel } from "./cells.js";
 import { isMotionActive } from "./lifecycle.js";
 
 const TOOL_PANELS = ":is(.playground-controls, .pave-turntable-controls, .ascii-banner-studio__controls)";
 const HOSTS = [
-  ".site-footer .footer-links a",
-  ".site-footer .site-footer__setting",
   `${TOOL_PANELS} button:not([data-ascii-action]):not([role="tab"]):not([role="option"]):not(.ascii-banner-studio__quality-trigger)`,
   `${TOOL_PANELS} .playground-studio-cta`
 ].join(", ");
 const PITCH = 8;
 
 function enhance(host) {
-  if (!(host instanceof HTMLElement) || host.dataset.edgeMarker === "ready" || host.matches("[data-motion-toggle]")) return;
+  if (!(host instanceof HTMLElement) || host.dataset.edgeMarker === "ready") return;
   host.dataset.edgeMarker = "ready";
   host.classList.add("has-edge-marker");
 

@@ -1,5 +1,3 @@
-import { SCRAMBLE_RAMP, scrambleElement } from "./motion/scramble.js";
-
 const wait = (duration) => new Promise((resolve) => window.setTimeout(resolve, duration));
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const surfaceRamp = "✹✸✷✶✦*+•·";
@@ -16,11 +14,8 @@ const stateProfiles = {
   trail: ["SOURCE 84", "VELOCITY 72", "TRAIL LIVE", "MEMORY ON"],
   decay: ["SOURCE 68", "ENERGY ↓", surfaceRamp, "MOMENTUM LOCK"],
   recover: ["SOURCE 42→100", "DETACHED 18→00", "MEMORY ON", "REBUILD"],
-  loading: ["SOURCE --", "SCAN ACTIVE", SCRAMBLE_RAMP, "INPUT LOCK"],
+  loading: ["SOURCE --", "SCAN ACTIVE", surfaceRamp, "INPUT LOCK"],
   reduced: ["SOURCE 100", "MOTION 00", "DETACHED 00", "READABLE"],
-  english: ["LANG EN", "SOURCE WORD", "DECODE 00", "TIMER HOLD"],
-  bulgarian: ["LANG BG", "SOURCE ДУМА", "DECODE 00", "TIMER HOLD"],
-  decode: ["LANG EN↔BG", "SOURCE WORD", SCRAMBLE_RAMP, "TIMER LIVE"],
   dark: ["THEME DARK", "SOURCE TOKEN", "CONTRAST ON", "STATE SAVED"],
   light: ["THEME LIGHT", "SOURCE TOKEN", "CONTRAST ON", "STATE SAVED"],
   auto: ["THEME AUTO", "CLOCK LIVE", "CONTRAST ON", "STATE SAVED"],
@@ -31,22 +26,6 @@ const configs = {
   "theme-toggle": {
     level: "L1 / DECODE",
     states: ["rest", "hover", "focus", "active", "light", "dark", "auto", "reduced"]
-  },
-  "identity-rotator": {
-    level: "L1 / DECODE",
-    states: ["rest", "english", "bulgarian", "decode", "loading", "reduced"]
-  },
-  "case-contact-prompt": {
-    level: "L2 / EROSION",
-    states: ["rest", "hover", "focus", "active", "decay", "recover", "reduced"]
-  },
-  "project-card": {
-    level: "L2 / EROSION",
-    states: ["rest", "hover", "focus", "active", "loading", "decay", "recover", "reduced"]
-  },
-  "project-mark": {
-    level: "L3 / TRAIL",
-    states: ["rest", "hover", "trail", "decay", "recover", "reduced"]
   },
   "obj-turntable": {
     level: "L4 / STRUCTURAL",
@@ -163,9 +142,6 @@ function setTheme(preference) {
 function getPrimaryTarget(entry) {
   const selector = {
     "theme-toggle": "[data-theme-toggle]",
-    "case-contact-prompt": "[data-ascii-stream]",
-    "project-card": ".project-card__body",
-    "project-mark": ".project-mark",
     "site-footer": ".footer-links a"
   }[entry.id];
   return selector ? entry.querySelector(selector) : null;
@@ -179,38 +155,14 @@ async function driveHoverTarget(entry, mode, token) {
   dispatchPointer(target, "pointerover", bounds.left + bounds.width * 0.35, bounds.top + bounds.height * 0.5);
   if (mode === "focus") target.focus({ preventScroll: true });
   entry.classList.add(mode === "focus" ? "is-preview-focus" : "is-preview-hover");
-  if (entry.id === "project-card" && mode === "hover") {
-    const session = getSession(entry);
-    const sweepSteps = Math.max(5, Math.round(5 + session.energy * 3));
-    for (let index = 0; index < sweepSteps; index += 1) {
-      const progress = index / Math.max(1, sweepSteps - 1);
-      dispatchPointer(
-        target,
-        "pointermove",
-        bounds.left + bounds.width * (0.12 + progress * 0.76),
-        bounds.top + bounds.height * (index % 2 ? 0.68 : 0.32)
-      );
-      await wait(18 / session.rate);
-    }
-  }
-  if (entry.id === "project-card" || entry.id === "site-footer") {
-    const words = entry.querySelectorAll("[data-scramble]");
-    await Promise.all(
-      Array.from(words)
-        .slice(0, 5)
-        .map((word) => scrambleElement(word, { duration: 360 / getSession(entry).rate }))
-    );
-  }
   if (getSession(entry).token !== token) return;
 }
 
 async function driveActive(entry, token) {
   const target =
-    entry.id === "case-contact-prompt"
-      ? entry.querySelector(".case-contact-prompt__actions a:last-child")
-      : entry.id === "site-footer"
-        ? entry.querySelector(".footer-links a")
-        : getPrimaryTarget(entry);
+    entry.id === "site-footer"
+      ? entry.querySelector(".footer-links a")
+      : getPrimaryTarget(entry);
   if (!(target instanceof HTMLElement)) return;
   entry.classList.add("is-preview-active");
   const repeats = Math.max(1, Math.round(getSession(entry).energy * 2));
@@ -307,36 +259,6 @@ async function driveDither(entry, state, token) {
   if (state === "recover") await wait(920 / session.rate);
 }
 
-async function driveIdentity(entry, state) {
-  const rotator = entry.querySelector("[data-identity-rotator]");
-  const prefix = entry.querySelector("[data-identity-prefix]");
-  if (!(rotator instanceof HTMLElement) || !(prefix instanceof HTMLElement)) return;
-  const identities = JSON.parse(rotator.dataset.identities || "[]");
-  const identity =
-    state === "bulgarian"
-      ? identities.find((item) => item.bulgarian)
-      : identities.find((item) => item.english);
-  if (!identity) return;
-  if (state === "bulgarian") {
-    prefix.textContent = "Александър е";
-    prefix.lang = "bg";
-    rotator.dataset.scrambleLabel = identity.bulgarian;
-    rotator.lang = "bg";
-  } else {
-    prefix.textContent = `Alexander is ${identity.article || "a"}`;
-    prefix.lang = "en";
-    rotator.dataset.scrambleLabel = identity.english;
-    rotator.lang = "en";
-  }
-  if (state === "decode" || state === "loading") {
-    await scrambleElement(rotator, {
-      duration: (state === "loading" ? 820 : 520) / getSession(entry).rate
-    });
-  } else {
-    rotator.textContent = rotator.dataset.scrambleLabel;
-  }
-}
-
 function updateReadout(entry, state) {
   const panel = entry.querySelector("[data-state-readout]");
   if (!panel) return;
@@ -370,21 +292,9 @@ async function applyState(entry, state, { fromAuto = false } = {}) {
   });
   updateReadout(entry, state);
 
-  if (entry.id === "identity-rotator") {
-    const rotator = entry.querySelector("[data-identity-rotator]");
-    if (rotator instanceof HTMLElement) {
-      rotator.dataset.identityPreviewLock = String(state !== "rest");
-    }
-  }
-
   if (["light", "dark", "auto"].includes(state)) setTheme(state);
 
-  if (
-    entry.id === "identity-rotator" &&
-    ["english", "bulgarian", "decode", "loading", "reduced"].includes(state)
-  ) {
-    await driveIdentity(entry, state);
-  } else if (["hover", "focus"].includes(state)) {
+  if (["hover", "focus"].includes(state)) {
     await driveHoverTarget(entry, state, token);
   } else if (state === "active") {
     await driveActive(entry, token);
@@ -392,20 +302,6 @@ async function applyState(entry, state, { fromAuto = false } = {}) {
     await sweepTurntable(entry, state, token);
   } else if (state === "click" && getTurntable(entry)) {
     await clickTurntable(entry);
-  } else if (
-    entry.id === "project-mark" &&
-    ["trail", "decay", "recover"].includes(state)
-  ) {
-    const targets = entry.querySelectorAll(
-      "[data-obj-turntable], [data-pave-turntable], [data-sasi-logo-turntable]"
-    );
-    for (const target of targets) {
-      const bounds = target.getBoundingClientRect();
-      dispatchPointer(target, "pointermove", bounds.left + bounds.width * 0.2, bounds.top + bounds.height * 0.5);
-      dispatchPointer(target, "pointermove", bounds.left + bounds.width * 0.8, bounds.top + bounds.height * 0.5);
-      if (state !== "trail") dispatchPointer(target, "pointerleave", bounds.right + 12, bounds.top + bounds.height * 0.5);
-    }
-    if (state === "recover") await wait(760 / session.rate);
   } else if (
     entry.id === "dither-image-trail" &&
     ["trail", "click", "decay", "recover"].includes(state)

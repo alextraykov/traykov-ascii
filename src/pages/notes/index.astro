@@ -19,7 +19,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
 <html lang="en">
   <head>
     <SiteHead
-      title="Notes — Alexander Traykov"
+      title="Notes by Alexander Traykov"
       description="Notes by Alexander Traykov on product design, AI, teams, and visual craft."
       path="/notes/"
     />
@@ -29,9 +29,9 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
     <SiteNav active="notes" />
 
     <main id="top" class="notes-index section-shell">
-      <section class="notes-hero" aria-labelledby="notes-title" data-reveal="rise" data-reveal-duration="340" data-reveal-page-enter="true">
-        <h1 id="notes-title">All notes</h1>
-      </section>
+      <header class="page-head">
+        <h1 id="notes-title">Notes</h1>
+      </header>
 
       <section class="notes-directory" aria-labelledby="notes-directory-title">
         <h2 id="notes-directory-title" class="visually-hidden">Notes directory</h2>
@@ -53,7 +53,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
             href="/rss.xml"
             aria-label="Add traykov.cc RSS to your feed reader"
           >
-            RSS ↗
+            RSS
           </a>
         </div>
 
@@ -64,12 +64,9 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
               data-note-slug={note.slug}
             >
               <a href={`/notes/${note.slug}/`}>
-                <div class="notes-list__meta">
-                  <time datetime={note.publishedAt}>{dateFormatter.format(new Date(note.publishedAt))}</time>
-                </div>
                 <h3>{note.title}</h3>
+                <time class="notes-list__date" datetime={note.publishedAt}>{dateFormatter.format(new Date(note.publishedAt))}</time>
                 <span class="notes-list__read-time">{note.readTime}</span>
-                <span class="notes-list__arrow" aria-hidden="true">→</span>
               </a>
             </article>
           ))}
@@ -77,7 +74,6 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
       </section>
 
       <div class="notes-empty" hidden data-notes-empty>
-        <span class="cells notes-empty__icon" aria-hidden="true" data-notes-empty-icon></span>
         <p class="notes-empty__title">Nothing here yet</p>
         <p data-notes-empty-text>No notes match that. Try a shorter word.</p>
       </div>

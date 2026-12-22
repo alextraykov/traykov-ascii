@@ -1,13 +1,9 @@
 ---
-import CaseContactPrompt from "./CaseContactPrompt.astro";
-import BreathingGridsProcess from "./BreathingGridsProcess.astro";
 import PaveLoadingProcess from "./PaveLoadingProcess.astro";
-import PaveTurntable from "./PaveTurntable.astro";
 import PrivateWorkLink from "./PrivateWorkLink.astro";
 import SiteAnalytics from "./SiteAnalytics.astro";
 import SiteHead from "./SiteHead.astro";
 import SiteFooter from "./SiteFooter.astro";
-import SynapseSysTurntable from "./SynapseSysTurntable.astro";
 import SiteNav from "./SiteNav.astro";
 import { getCaseStudyHeadings, renderMarkdown } from "../lib/content";
 import { addLocalImageDimensions, getLocalImageDimensions } from "../lib/local-image-dimensions";
@@ -16,38 +12,24 @@ import "../styles/global.css";
 
 // Private templates contain neutral markers only. Confidential values are filled
 // by the authenticated server after this exact shared page has been built.
-const { study, parentStudy, previousStudy, nextStudy, privateTemplate, contentLayout = "case-study-body" } = Astro.props;
+const { study, previousStudy, nextStudy, privateTemplate, contentLayout = "case-study-body" } = Astro.props;
 const isPublicStudy = !privateTemplate && isPublicCaseStudy(study.id);
 
 const caseHref = (item: { id: string }) => `/case-studies/${item.id}/`;
-const usePaveTurntable = study.id === "designing-pave" || Boolean(privateTemplate);
-const usePaveBreathingGridsProcess = study.id === "pave-breathing-grids";
 const usePaveLoadingProcess = study.id === "pave-loading-animation";
-const usePaveArtifactProcess = usePaveBreathingGridsProcess || usePaveLoadingProcess;
-const useSynapseTurntable = study.id === "synapse-sys";
-const hasTurntable = usePaveTurntable || useSynapseTurntable;
-// Pave's new look opens on the live drafting sheet from Pave's home page instead of the ASCII field.
-const useBlueprintHero = study.id === "pave-new-look" && !privateTemplate;
-const blueprintHeroSrc = "/case-studies/pave-blueprint/live/blueprint-sheet.html?v=4A&present=1&seed=7";
-const caseTheme = privateTemplate ? "pave" : ["designing-pave", "pave-blueprint", "pave-new-look", "pave-breathing-grids", "pave-loading-animation"].includes(study.id)
+const caseTheme = privateTemplate ? "pave" : ["designing-pave", "pave-new-look", "pave-loading-animation"].includes(study.id)
   ? "pave"
   : ["synapse-sys", "designing-synapse-sys"].includes(study.id)
     ? "synapse"
     : undefined;
-const caseBreadcrumb = parentStudy
-  ? { href: caseHref(parentStudy), label: parentStudy.title }
-  : { href: "/#work", label: "Work" };
-// Status as density: the denser the cell, the further the work shipped.
-const caseStatusLevel = (() => {
-  const status = (study.status || "").toLowerCase();
-  if (/launched|shipped|live/.test(status)) return 8;
-  if (/beta/.test(status)) return 5;
-  if (/prototype|handoff/.test(status)) return 3;
-  return 1;
-})();
-const caseMeta = privateTemplate ? "__PRIVATE_META__" : [study.status, study.readTime]
-  .filter(Boolean)
-  .join(" / ");
+const sentenceCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+// The facts under the title: what a reader needs before deciding to read on.
+const caseFacts = privateTemplate ? [] : [
+  { label: "Role", value: study.role },
+  { label: "Year", value: study.year ? String(study.year) : undefined },
+  { label: "Status", value: study.status ? sentenceCase(study.status) : undefined },
+  { label: "Reading time", value: study.readTime?.replace(/\s*read$/i, "") }
+].filter((fact): fact is { label: string; value: string } => Boolean(fact.value));
 const defaultCaseHeadings = privateTemplate?.mode === "case"
   ? [{ id: "__PRIVATE_HEADING_ID__", text: "__PRIVATE_HEADING_TEXT__", depth: 2 }]
   : getCaseStudyHeadings(study.body);
@@ -56,45 +38,22 @@ const paveLoadingProcessHeadings = [
   { id: "pave-process-states", text: "The chip follows the work", depth: 2 },
   { id: "pave-process-finish", text: "Finish from the frame you have", depth: 2 }
 ];
-const breathingGridsProcessHeadings = [
-  { id: "breathing-grids-film", text: "A background built from a grid, then taken apart.", depth: 2 },
-  { id: "breathing-grids-blocks", text: "Blocks", depth: 2 },
-  { id: "breathing-grids-dither", text: "Pixel dither", depth: 2 }
-];
-const caseHeadings = usePaveBreathingGridsProcess
-  ? breathingGridsProcessHeadings
-  : usePaveLoadingProcess
-    ? paveLoadingProcessHeadings
-    : defaultCaseHeadings;
+const caseHeadings = usePaveLoadingProcess ? paveLoadingProcessHeadings : defaultCaseHeadings;
 const hasReadingTools = privateTemplate?.mode === "case" || caseHeadings.length > 1 || Boolean(study.walkthroughVideo);
 const walkthroughPoster = study.walkthroughPoster ?? study.image;
-const walkthroughPreviewVideo =
-  study.id === "synapse-sys"
-    ? "/case-studies/media/synapse-product-preview-avatar.mp4"
-    : study.walkthroughVideo;
 const walkthroughLabel = study.walkthroughLabel ?? "Watch walkthrough";
 const pagePath = privateTemplate ? "/__PRIVATE_PATH__/" : `/case-studies/${study.id}/`;
 const pageUrl = new URL(pagePath, "https://traykov.cc").toString();
-const pageTitle = `${study.title} — Product Design Case Study | Alexander Traykov`;
+const pageTitle = `${study.title}: product design case study by Alexander Traykov`;
 const metaDescription = study.summary
   ? `${study.summary} A product design case study by Alexander Traykov.`
   : `${study.title}, a product design case study by Alexander Traykov.`;
 const breadcrumbItems = [
   { "@type": "ListItem", position: 1, name: "Home", item: "https://traykov.cc/" },
   { "@type": "ListItem", position: 2, name: "Work", item: "https://traykov.cc/#work" },
-  ...(parentStudy
-    ? [
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: parentStudy.title,
-          item: new URL(caseHref(parentStudy), "https://traykov.cc").toString()
-        }
-      ]
-    : []),
   {
     "@type": "ListItem",
-    position: parentStudy ? 4 : 3,
+    position: 3,
     name: study.title,
     item: pageUrl
   }
@@ -118,27 +77,9 @@ const structuredData = isPublicStudy ? [
     itemListElement: breadcrumbItems
   }
 ] : undefined;
-const contactPromptByStudy: Record<string, { title: string; body: string }> = {
-  "designing-pave": {
-    title: "Building an AI product that has to survive the demo?",
-    body: "Bring me the interaction, workflow, or trust knot. We can unpack it together in 30 focused minutes."
-  },
-  "synapse-sys": {
-    title: "Making a complicated AI system feel dependable?",
-    body: "Bring me the product model, graph, or failure state. We can unpack it together in 30 focused minutes."
-  }
-};
-const contactPrompt = contactPromptByStudy[study.id] ?? {
-  title: "Need design that ships in weeks, not quarters?",
-  body: ""
-};
-const useCompactContactPrompt = usePaveArtifactProcess;
-const caseContactTitle = useCompactContactPrompt
-  ? "Working on something similar? Let me help"
-  : contactPrompt.title;
-const caseContactBody = useCompactContactPrompt ? "" : contactPrompt.body;
 const caseBodyHtml = privateTemplate ? "__PRIVATE_BODY__" : await addLocalImageDimensions(renderMarkdown(study.body));
-const caseCoverDimensions = study.image ? await getLocalImageDimensions(study.image) : undefined;
+const caseCover = study.image ?? study.walkthroughPoster;
+const caseCoverDimensions = caseCover ? await getLocalImageDimensions(caseCover) : undefined;
 ---
 
 <!doctype html>
@@ -160,107 +101,62 @@ const caseCoverDimensions = study.image ? await getLocalImageDimensions(study.im
     <SiteNav active="work" variant="case" />
 
     <main id="top" class="case-page">
-      {!parentStudy && <section class:list={["case-hero", hasTurntable && "case-hero--turntable", useBlueprintHero && "case-hero--sheet"]} aria-labelledby="case-title">
-        {useBlueprintHero ? (
-          <div class="case-hero-sheet" aria-hidden="true">
-            <iframe title="" tabindex="-1" data-blueprint-hero-src={blueprintHeroSrc}></iframe>
-          </div>
-        ) : usePaveTurntable ? (
-          <PaveTurntable
-            class="case-hero-turntable"
-            asciiClass="case-hero-turntable__ascii"
-            renderSize={0.94}
-            ariaLabel=""
-          />
-        ) : useSynapseTurntable ? (
-          <SynapseSysTurntable
-            class="case-hero-turntable"
-            asciiClass="case-hero-turntable__ascii"
-            renderSize={0.94}
-            ariaLabel=""
-          />
-        ) : (
-          <div class="ascii-stage compact-stage" data-ascii-shader>
-            <canvas aria-hidden="true"></canvas>
-            <pre aria-hidden="true" lang="bg"></pre>
-          </div>
+      <header class="case-header section-shell">
+        <nav class="case-breadcrumb" aria-label="Breadcrumb"><a href="/#work">Work</a></nav>
+        <h1 id="case-title">{study.title}</h1>
+        {study.summary && <p class="case-header__summary">{study.summary}</p>}
+        {privateTemplate && <p class="case-header__meta">__PRIVATE_META__</p>}
+        {caseFacts.length > 0 && (
+          <dl class="case-header__facts">
+            {caseFacts.map((fact) => (
+              <div>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
         )}
+      </header>
 
-        <div class="case-hero-copy section-shell">
-          <nav class="case-breadcrumb" aria-label="Breadcrumb" data-reveal="rise" data-reveal-page-enter="true">
-            <a href={caseBreadcrumb.href}><span class="case-breadcrumb__arrow" aria-hidden="true">←</span> {caseBreadcrumb.label}</a>
-          </nav>
-          {privateTemplate ? (
-            caseMeta && <p class="case-hero-meta" data-reveal="rise" data-reveal-page-enter="true" data-reveal-delay="70">{caseMeta}</p>
-          ) : (
-            (study.status || study.readTime) && (
-              <p class="case-hero-meta" data-reveal="rise" data-reveal-page-enter="true" data-reveal-delay="70">
-                {study.status && (
-                  <span class="case-status" data-status-level={caseStatusLevel}>
-                    <i class="cell" data-level={String(caseStatusLevel)} aria-hidden="true"></i>
-                    {study.status.charAt(0).toUpperCase() + study.status.slice(1)}
-                  </span>
-                )}
-                {study.status && study.readTime && <span aria-hidden="true"> · </span>}
-                {study.readTime && <span>{/read$/i.test(study.readTime) ? study.readTime : `${study.readTime} read`}</span>}
-              </p>
-            )
-          )}
-          <h1 id="case-title" data-reveal="rise" data-reveal-page-enter="true" data-reveal-delay="125">{study.title}</h1>
-          {study.summary && <p class="case-hero-summary" data-reveal="rise" data-reveal-page-enter="true" data-reveal-delay="170">{study.summary}</p>}
-        </div>
-      </section>}
+      {caseCover && (
+        <figure class="case-cover section-shell">
+          <img
+            src={caseCover}
+            alt=""
+            loading="eager"
+            fetchpriority="high"
+            width={caseCoverDimensions?.width}
+            height={caseCoverDimensions?.height}
+          />
+        </figure>
+      )}
 
       <article class="case-study case-detail section-shell">
-        {parentStudy && (
-          <>
-            <h1 id="case-title" class="visually-hidden">{study.title}</h1>
-            <nav class="case-breadcrumb" aria-label="Breadcrumb">
-              <span>Mini-study · </span>
-              <a href={caseHref(parentStudy)}>Part of {parentStudy.title}</a>
-            </nav>
-          </>
-        )}
         <div class:list={["case-reader-layout", hasReadingTools && "case-reader-layout--with-tools"]}>
           {hasReadingTools && (
             <aside
               class="case-reading-tools"
               data-case-reading-tools
-              data-reveal="fade"
-              data-reveal-delay="240"
               aria-label="Case study reading tools"
             >
-              <span class="visually-hidden" data-case-progress-readout aria-hidden="true">Reading progress 0%</span>
               {study.walkthroughVideo && (
                 <div class="case-walkthrough">
                   <a
-                    class="case-walkthrough__trigger"
+                    class="case-walkthrough__trigger button"
                     href={study.walkthroughVideo}
                     data-case-walkthrough-open
-                    data-ascii-action="secondary"
                     aria-haspopup="dialog"
                     aria-label={`Play ${walkthroughLabel}`}
                   >
-                    <span class="cell-icon case-walkthrough__play" aria-hidden="true"><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="8"></i><i class="cell" data-level="8"></i><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="8"></i><i class="cell" data-level="8"></i><i class="cell" data-level="8"></i><i class="cell" data-level="8"></i><i class="cell" data-level="8"></i><i class="cell" data-level="8"></i><i class="cell" data-level="8"></i><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i></span>
-                    <span class="case-walkthrough__avatar" aria-hidden="true">
-                      <video
-                        src={walkthroughPreviewVideo}
-                        muted
-                        playsinline
-                        preload="none"
-                        poster={walkthroughPoster}
-                      ></video>
-                    </span>
-                    <span class="case-walkthrough__copy">
-                      <strong>Watch the walkthrough</strong>
-                    </span>
+                    <svg class="case-walkthrough__play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.25 12 8 5 12.75z" /></svg>
+                    <span>Watch the walkthrough</span>
                   </a>
                 </div>
               )}
 
               {(privateTemplate?.mode === "case" || caseHeadings.length > 1) && (
-                <nav class="case-toc" aria-label="On this case">
-                  <p>On this case</p>
+                <nav class="case-toc" aria-label="On this page">
+                  <p>On this page</p>
                   <button
                     class="case-toc__toggle"
                     type="button"
@@ -268,7 +164,7 @@ const caseCoverDimensions = study.image ? await getLocalImageDimensions(study.im
                     aria-controls="case-toc-list"
                     data-case-toc-toggle
                   >
-                    <span class="case-toc__toggle-label">On this case</span>
+                    <span class="case-toc__toggle-label">On this page</span>
                     <strong data-case-toc-current>{caseHeadings[0]?.text}</strong>
                     <span class="case-toc__position" data-case-toc-position>
                       01 / {privateTemplate ? "__PRIVATE_HEADING_COUNT__" : String(caseHeadings.length).padStart(2, "0")}
@@ -292,20 +188,8 @@ const caseCoverDimensions = study.image ? await getLocalImageDimensions(study.im
           )}
 
           <div class="case-body">
-            {study.image && !usePaveTurntable && !parentStudy && (
-              <figure class="case-cover" data-reveal="scan" data-reveal-page-enter="true" data-reveal-delay="210">
-                <img
-                  src={study.image}
-                  alt=""
-                  loading="eager"
-                  width={caseCoverDimensions?.width}
-                  height={caseCoverDimensions?.height}
-                />
-              </figure>
-            )}
             <div class={contentLayout}>
               <Fragment set:html={caseBodyHtml} />
-              {usePaveBreathingGridsProcess && <BreathingGridsProcess />}
               {usePaveLoadingProcess && <PaveLoadingProcess />}
             </div>
           </div>
@@ -315,11 +199,10 @@ const caseCoverDimensions = study.image ? await getLocalImageDimensions(study.im
           <dialog class="case-walkthrough-modal" aria-labelledby="case-walkthrough-modal-title" data-case-walkthrough-modal>
             <div class="case-walkthrough-modal__header">
               <div>
-                <p class="case-walkthrough-modal__kicker" aria-hidden="true">Walkthrough</p>
                 <h2 id="case-walkthrough-modal-title">{walkthroughLabel}</h2>
               </div>
               <button class="case-walkthrough-modal__close" type="button" data-case-walkthrough-close aria-label="Close video">
-                <span class="cell-icon case-walkthrough-modal__icon" aria-hidden="true"><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="8"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="0"></i><i class="cell" data-level="8"></i></span>
+                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9m0-9l-9 9" /></svg>
               </button>
             </div>
             <video
@@ -333,32 +216,22 @@ const caseCoverDimensions = study.image ? await getLocalImageDimensions(study.im
           </dialog>
         )}
 
-        {/* The closing line runs the full width of the case, edge to edge with the hero title. */}
-        <CaseContactPrompt
-          caseTitle={privateTemplate ? "private work" : study.title}
-          title={caseContactTitle}
-          body={caseContactBody}
-          compact={useCompactContactPrompt}
-        />
         {study.id === "designing-pave" && <PrivateWorkLink placement="case" />}
       </article>
 
-      {!parentStudy && (
-        <nav class="case-sibling-nav case-sibling-nav--bottom section-shell" aria-label="More case studies" data-reveal="rise">
+      {(previousStudy || nextStudy) && (
+        <nav class="case-sibling-nav section-shell" aria-label="More case studies">
           {previousStudy && (
             <a href={caseHref(previousStudy)} data-case-direction="previous">
-              <span>Previous case</span>
+              <span>Previous</span>
               <strong>{previousStudy.title}</strong>
             </a>
           )}
           {nextStudy && (
             <a href={caseHref(nextStudy)} data-case-direction="next">
-              <span>Next case</span>
+              <span>Next</span>
               <strong>{nextStudy.title}</strong>
             </a>
-          )}
-          {(!previousStudy || !nextStudy) && (
-            <span class="case-sibling-nav__empty">More case studies coming soon</span>
           )}
         </nav>
       )}
@@ -370,49 +243,17 @@ const caseCoverDimensions = study.image ? await getLocalImageDimensions(study.im
       {privateTemplate && <form slot="actions" action="/api/private-work?action=logout" method="post"><button class="private-work__lock" type="submit">Lock private work</button></form>}
     </SiteFooter>
 
-    <script is:inline src="/ascii-shader.js?v=case-pages-4"></script>
-    {useSynapseTurntable && <script src="/synapse-mini-canvas.js" defer></script>}
-    {usePaveArtifactProcess && (
+    {usePaveLoadingProcess && (
       <script>
         import { initializeOverviewVideos } from "../scripts/overview-video.js";
 
         initializeOverviewVideos();
       </script>
     )}
-    {useBlueprintHero && (
-      <script>
-        // The hero sheet follows the site theme.
-        const frame = document.querySelector<HTMLIFrameElement>("[data-blueprint-hero-src]");
-        if (frame) {
-          const sync = () => {
-            const dark = document.documentElement.dataset.theme === "dark"
-              || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-            const next = `${frame.dataset.blueprintHeroSrc}&t=${dark ? "dark" : "light"}`;
-            if (frame.getAttribute("src") !== next) frame.setAttribute("src", next);
-          };
-          sync();
-          new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-        }
-      </script>
-    )}
     <script>
       import { initCaseMedia } from "../scripts/case-media.js";
 
       initCaseMedia();
-    </script>
-    <script>
-      import { registerTurntables } from "../scripts/turntable-loader.js";
-
-      registerTurntables(
-        "[data-pave-turntable]",
-        () => import("../scripts/pave-symbol-turntable.js"),
-        (module, root) => module.initializePaveTurntable(root)
-      );
-      registerTurntables(
-        "[data-sasi-logo-turntable]",
-        () => import("../scripts/sasi-logo-turntable.js"),
-        (module, root) => module.initializeSasiLogoTurntable(root)
-      );
     </script>
       <script is:inline>
       (() => {
@@ -606,18 +447,8 @@ const caseCoverDimensions = study.image ? await getLocalImageDimensions(study.im
           });
         }
 
-        // Dialog motion (picks, B): a pointer open switches the panel on from a line, a pointer close
-        // leaves with the afterglow; keyboard, Escape, backdrop clicks and motion off are instant.
-        const walkthroughMotion = () => Boolean(window.__traykovMotion?.isActive?.());
-
         walkthroughTrigger?.addEventListener("click", (event) => {
           if (!(walkthroughModal instanceof HTMLDialogElement)) return;
-          const quick = event.detail === 0 || !walkthroughMotion();
-          walkthroughModal.classList.remove("is-instant", "is-opening");
-          if (!quick) {
-            walkthroughModal.classList.add("is-opening");
-            walkthroughModal.addEventListener("animationend", () => walkthroughModal.classList.remove("is-opening"), { once: true });
-          }
           try {
             walkthroughModal.showModal();
           } catch {
@@ -627,20 +458,10 @@ const caseCoverDimensions = study.image ? await getLocalImageDimensions(study.im
           walkthroughVideo?.play().catch(() => {});
         });
 
-        walkthroughClose?.addEventListener("click", (event) => {
-          if (!(walkthroughModal instanceof HTMLDialogElement)) return;
-          walkthroughModal.classList.remove("is-opening");
-          walkthroughModal.classList.toggle("is-instant", event.detail === 0 || !walkthroughMotion());
-          walkthroughModal.close();
-        });
-
-        walkthroughModal?.addEventListener("cancel", () => walkthroughModal.classList.add("is-instant"));
+        walkthroughClose?.addEventListener("click", () => walkthroughModal?.close());
 
         walkthroughModal?.addEventListener("click", (event) => {
-          if (event.target === walkthroughModal && walkthroughModal instanceof HTMLDialogElement) {
-            walkthroughModal.classList.add("is-instant");
-            walkthroughModal.close();
-          }
+          if (event.target === walkthroughModal) walkthroughModal.close();
         });
 
         walkthroughModal?.addEventListener("close", () => {
@@ -650,7 +471,6 @@ const caseCoverDimensions = study.image ? await getLocalImageDimensions(study.im
       })();
     </script>
     <script>import "../scripts/private-demos.js";</script>
-    <script>import "../scripts/case-index.js";</script>
     {!privateTemplate && <SiteAnalytics />}
   </body>
 </html>

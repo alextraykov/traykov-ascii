@@ -16,13 +16,13 @@ export const HARD_BROWSER_ROUTES = Object.freeze([
   {
     name: "home",
     path: "/",
-    requiredSelectors: ["#hero-title", "#work [data-project-overview]"]
+    requiredSelectors: ["#hero-title", "#pave-title", "#work [data-work-card]"]
   },
   {
     name: "case-studies-index",
     path: "/case-studies/",
     expectedFinal: { pathname: "/", hash: "#work" },
-    requiredSelectors: ["#work-title"]
+    requiredSelectors: ["#pave-title"]
   },
   {
     name: "designing-pave",
@@ -30,9 +30,9 @@ export const HARD_BROWSER_ROUTES = Object.freeze([
     requiredSelectors: ["#case-title", ".case-study-body"]
   },
   {
-    name: "pave-breathing-grids",
-    path: "/case-studies/pave-breathing-grids/",
-    requiredSelectors: ["#case-title", ".case-study-body", "#breathing-grids-film", "#breathing-grids-blocks", "#breathing-grids-dither"]
+    name: "pave-new-look",
+    path: "/case-studies/pave-new-look/",
+    requiredSelectors: ["#case-title", ".case-study-body"]
   },
   {
     name: "pave-loading-animation",
@@ -62,7 +62,7 @@ export const HARD_BROWSER_ROUTES = Object.freeze([
   {
     name: "about",
     path: "/about/",
-    requiredSelectors: ["#about-title", ".about-copy"]
+    requiredSelectors: ["#about-title", ".about-intro__copy"]
   },
   {
     name: "cv",
@@ -93,7 +93,12 @@ export const HARD_BROWSER_ROUTES = Object.freeze([
   {
     name: "labs",
     path: "/labs/",
-    requiredSelectors: ["main h1", ".labs-directory", ".labs-list"]
+    requiredSelectors: ["main h1", ".labs-list"]
+  },
+  {
+    name: "breathing-grids",
+    path: "/labs/breathing-grids/",
+    requiredSelectors: ["main h1", "[data-breathing-grid]"]
   },
   {
     name: "playground",
@@ -213,7 +218,7 @@ export const AUDIT_ROUTE_SETS = Object.freeze({
     { name: "about", path: "/about/" },
     { name: "case-studies-index", path: "/case-studies/" },
     { name: "designing-pave", path: "/case-studies/designing-pave/" },
-    { name: "pave-breathing-grids", path: "/case-studies/pave-breathing-grids/" },
+    { name: "pave-new-look", path: "/case-studies/pave-new-look/" },
     { name: "pave-loading-animation", path: "/case-studies/pave-loading-animation/" },
     { name: "pipelines", path: "/case-studies/pipelines/" },
     { name: "connection-central", path: "/case-studies/connection-central/" },

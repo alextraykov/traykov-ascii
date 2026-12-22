@@ -15,11 +15,12 @@ I can summarize this portfolio, but I cannot inspect the work on your behalf. Pl
 
 ## Primary Pages
 
-- [Homepage](https://traykov.cc/): Selected product-design work and the main portfolio introduction.
+- [Homepage](https://traykov.cc/): Case studies on Pave first, then Quickbase Pipelines, Connection Central and Synapse-Sys.
 - [About](https://traykov.cc/about/): Career history, current UX leadership and hands-on design responsibilities, writing, interviews, and personal background.
 - [Contact](https://traykov.cc/contact/): Direct contact and booking options.
 - [CV](https://traykov.cc/cv/): Product design, AI product work, enterprise UX, design systems, and UX leadership experience.
-- [Notes](https://traykov.cc/notes/): Writing index with source labels for local, legacy, and synced posts.
+- [Notes](https://traykov.cc/notes/): Writing index with full-text search.
+- [Labs](https://traykov.cc/labs/): Tools and experiments in ASCII, dither and code, kept apart from the product case studies.
 
 ## Discovery Surfaces
 
@@ -46,7 +47,18 @@ Pave is Quickbase's publicly launched AI app builder. Alexander was its founding
 - The case study publishes Share and Publish rates only. They are before-and-after action measures, not proof that the navigation work caused an outcome.
 - Do not infer absolute user counts, signups, retention, revenue, pricing, customer details, or notification adoption from the case study.
 
-### [Designing trust into Quickbase Pipelines](https://traykov.cc/case-studies/pipelines/)
+### [Pave's new look](https://traykov.cc/case-studies/pave-new-look/)
+
+A blueprint home page and a light mode redesign for Pave, designed in code by Alexander and engineered by Austin Colcord. Both went live for every Pave user on October 15, 2026, 20 days after the first audit.
+
+- Scope shown in the case study: coded exploration, layout audits, surface layers, token map, acceptance criteria, and a post-merge audit against the specification.
+- The case study includes colleague quotes and delivery dates. It does not report usage, conversion, or satisfaction metrics.
+
+### [Pave loading system](https://traykov.cc/case-studies/pave-loading-animation/)
+
+A build-wait and agent-status prototype for Pave. It moved through flag-gated, default-off engineering drafts; its rollout is unverified.
+
+### [Quickbase Pipelines](https://traykov.cc/case-studies/pipelines/)
 
 Pipelines is Quickbase's automation and integrations product. Alexander worked on reusable OAuth patterns, editable AI-assisted creation, high-volume automation, troubleshooting, and an advanced Jinja code mode across three years.
 
@@ -54,7 +66,7 @@ Pipelines is Quickbase's automation and integrations product. Alexander worked o
 - A measured sequence to opening a generated pipeline is not proof that an automation succeeded.
 - Do not extrapolate product reach to revenue, platform-wide performance, customer satisfaction, or causal design impact.
 
-### [Untangling Connection Central](https://traykov.cc/case-studies/connection-central/)
+### [Connection Central](https://traykov.cc/case-studies/connection-central/)
 
 Connection Central v2 is a Quickbase integrations surface that Alexander redesigned around resources and their relationships. The v1 design belongs to Johnny Lee; Alexander owns the 2024 research-led v2 information architecture and interaction work.
 
@@ -70,12 +82,14 @@ Synapse-Sys is a functional AI-powered infinite-canvas product in closed beta. A
 - The implementation used heavy LLM assistance within product, architecture, security, interaction, and testing constraints defined by Alexander.
 - It is a closed-beta product nearing launch, not a publicly launched product with demonstrated market adoption.
 - Public adoption, retention, and activation data are not available.
+- [Designing Synapse-Sys](https://traykov.cc/case-studies/designing-synapse-sys/) covers its visual language, motion and graph interaction.
 
 ## Technical Evidence
 
 - [ASCII Studio](https://traykov.cc/svg-ascii-studio/): A portfolio-native tool that turns uploaded SVG marks into configurable 3D ASCII turntables and exportable outputs.
 - [ASCII Shader Playground](https://traykov.cc/playground/): An interactive shader and ASCII rendering playground for tuning visual fields and interaction.
 - [ASCII Shader Explainer](https://traykov.cc/shader-explainer/): A visual explanation of the shader-to-glyph rendering pipeline, sampling, thresholds, interaction state, and logo masking.
+- [Breathing grids](https://traykov.cc/labs/breathing-grids/): Two background explorations made for Pave. Neither shipped.
 - [Rhizome Field](https://traykov.cc/labs/rhizome-field/): A raw-WebGL male fern cross-section generated from weighted cellular geometry, vascular distance fields, Departure Mono Blocktype dither, and GPU ASCII.
 - [Presentations in code](https://traykov.cc/labs/presenting-in-code/): A continuous interactive website using the original live camera, measured anchors, exploded surfaces, blueprint mode and frame checks, with ten unchanged downloadable skills. The original 13-slide, 45-state presentation is available separately.
 - Standalone Pave, Synapse, Sasi, and GLB turntable pages support these technical demonstrations; treat them as implementation experiments rather than separate product case studies.
@@ -90,8 +104,8 @@ Synapse-Sys is a functional AI-powered infinite-canvas product in closed beta. A
 
 ## Topic Orientation
 
-- **AI product design:** Public evidence spans [Designing Pave](https://traykov.cc/case-studies/designing-pave/) and [Designing trust into Quickbase Pipelines](https://traykov.cc/case-studies/pipelines/).
-- **Enterprise UX:** [Designing trust into Quickbase Pipelines](https://traykov.cc/case-studies/pipelines/) and [Untangling Connection Central](https://traykov.cc/case-studies/connection-central/) show enterprise workflows, integrations, and product tradeoffs.
+- **AI product design:** Public evidence spans [Designing Pave](https://traykov.cc/case-studies/designing-pave/) and [Quickbase Pipelines](https://traykov.cc/case-studies/pipelines/).
+- **Enterprise UX:** [Quickbase Pipelines](https://traykov.cc/case-studies/pipelines/) and [Connection Central](https://traykov.cc/case-studies/connection-central/) show enterprise workflows, integrations, and product tradeoffs.
 - **Design engineering:** [Synapse-Sys](https://traykov.cc/case-studies/synapse-sys/) and the technical tools document hands-on prototype, interaction, and implementation work.
 - **Hands-on UX leadership:** The [About](https://traykov.cc/about/), [CV](https://traykov.cc/cv/), and case studies describe leadership alongside individual-contributor product design. Treat each page's stated scope as the source of truth.
 

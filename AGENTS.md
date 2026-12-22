@@ -2,21 +2,23 @@
 
 ## 1. What This Is
 
-This is Alexander Traykov's Astro portfolio: ASCII terminal language, printed-paper surfaces, vanilla CSS/JS, and Three.js turntables. Do not add dependencies unless the user explicitly asks. The unified design system lives in `src/styles/global.css`; keep it one file.
+This is Alexander Traykov's Astro portfolio. The product work is presented quietly, in Geist Sans on paper with hairlines. The glyph language (ASCII, dither, cells, Departure Mono) belongs to the person and to Labs. Vanilla CSS/JS and Three.js turntables. Do not add dependencies unless the user explicitly asks. The unified design system lives in `src/styles/global.css`; keep it one file.
 
 ## 2. Commands And Done
 
 - `npm run verify` must pass.
 - `npm run build` must pass cleanly.
-- A change is done only when both commands pass and the relevant route has been checked in a browser.
+- `npm run audit:loops` must stay inside its budgets. The loops themselves are in `.claude/skills/site-loops/SKILL.md`.
+- A change is done only when these commands pass and the relevant route has been checked in a browser.
 
 ## 3. Repo Map
 
 - `src/pages/` contains the Astro routes.
 - `src/components/` contains shared Astro components.
 - `src/lib/content.ts` parses frontmatter and renders the custom MDX dialect.
-- `src/scripts/motion/` owns reveal (snap and band sweep), scramble, rise-stagger, blink-adjacent count-up, scroll effects, `cells.js` (dithered cells, the curved stagger, the dither press, cell icons) `tick.js` (the one shared clock) and `press.js` (the dither press on every primary and secondary `[data-ascii-action]`).
-- `src/styles/global.css` owns tokens, layout, components, and responsive rules.
+- `src/lib/home-work.ts` is the list of work on the homepage; `src/lib/public-case-studies.ts` is the reading order behind Previous and Next. Keep the two in the same order.
+- `src/scripts/motion/index.js` is the small site runtime: scroll progress, wide rows and in-view case videos. `src/scripts/motion/labs.js` loads the glyph interactions (`cells.js`, `tick.js`, `press.js`, markers, segmented controls) on Labs and tool pages only.
+- `src/styles/global.css` owns tokens, Labs styles, and then the site layer after the `SITE ─` marker. New site styles go in that last part.
 - `case-studies/` contains routable MDX case studies and authoring templates.
 
 ## 4. Hard Design Rules
@@ -25,31 +27,42 @@ This is Alexander Traykov's Astro portfolio: ASCII terminal language, printed-pa
 - Corners are square: `--radius-0`. Pills are the only exception.
 - Do not ship browser-default dropdown chrome in portfolio UI. Prefer visible buttons or tabs for short sets of choices. When a select is genuinely needed, use the shared styled control with an explicit chevron, reserved end padding, and a clear gap between the label, chevron, and right border; verify the longest label on desktop and mobile. Never let the arrow sit against the edge.
 - Case-study demos must feel like part of the portfolio: present the relevant product interaction directly, use a clearly named full-screen preview, and omit prototype/debug menus, reference-link inventories, and redundant status copy from the reader's experience. Preserve the supplied source's actual visual and behavioral decisions.
-- Canonical ASCII scramble ramp is `" .:+*#%@"`.
 - Canonical breakpoints are 1180, 900, 820, 700, and 640.
-- Motion vocabulary is closed: reveal (snap for text and blocks, band sweep for media), scramble, rise-stagger, blink, afterglow (stepped exit), switch (panels open and close from a line in steps), cell stagger, and tick signals (loaders, meters and markers on the shared `--tick` clock). New animation should compose these primitives.
-- Steps inside, curves across: a single mark changes in discrete `steps()`; the delays across many marks follow `--ease-out-expo`-style curves. No blur, slide or spring on text.
-- Density scale (dithered cells, `data-level` 0–8): 8 solid = current, selected, done or shipped; 5 = in progress; 3 = read or supporting; 1 = texture only, never behind text; 0 = not yet.
-- State ladder for every interactive component: rest (hairline); hover (a solid marker arrives at an edge, never a fill behind text); focus (2px ink outline, never removed); pressed or selected (diagonal dither fill to solid); working (a cell loader in place plus a plain word); done (held marker plus a cell check in `--signal-ok`); disabled (dotted outline through the dither, muted text, the reason in words); error (one plain sentence, two short flashes, then still).
-- Three button roles only, set with `data-ascii-action`: `primary` (one per view, the dither press), `secondary`, and `text` (quiet: a word with a dither rule). Do not add per-component button styles; `global.css` section 18 owns them.
-- Segmented controls (`.case-switch`, the Breathing grid groups) share one style: an ink-ruled group whose selected option fills with a stepped wipe. Tool panels (section 23) share labels, sliders, buttons and the select; 36px targets are allowed only there.
+
+Outside Labs:
+
+- The work is the loudest thing on the page. No glyphs, cells, dither or pixel type around it.
+- Headings, labels and body are Geist Sans, sized with `--type-*`. Labels are sentence case and name something; no codes, numbering or slashes.
+- Structure comes from space and hairlines, not from cards, badges or fills.
+- One thing may move on its own per page. Recordings have a pause button.
+- Nothing waits for a scroll to appear, counts up, scrambles or tilts.
+- A hover changes colour or an underline, in at most `--dur-1`, inside `@media (hover: hover)`. It never moves, scales, blurs or casts a shadow. `scripts/verify-site.mjs` checks this.
+- One button style, `.button`. Everything else that leads somewhere is a word that underlines.
+
+In Labs and on tool pages:
+
+- Canonical ASCII ramp is `" .:+*#%@"`.
+- Motion is stepped inside a mark and curved across many (`cells.js`, `tick.js`). No blur, slide or spring on text.
+- Density scale (dithered cells, `data-level` 0–8): 8 solid = current, selected or done; 5 = in progress; 3 = supporting; 1 = texture only, never behind text; 0 = not yet.
+- Three button roles, set with `data-ascii-action`: `primary` (one per view), `secondary` and `text`. The `LABS ACTIONS` part of `global.css` owns them, and `LABS TOOL KIT` owns labels, sliders, buttons and the select. 36px targets are allowed only there.
+- Departure Mono (`--font-pixel`) only at `--type-px-*` sizes (multiples of 11px) and weight 400; Geist Mono for character grids such as diagrams and loaders.
+
+Everywhere:
+
 - Labs index cards use real screens from `scripts/capture-labs-screens.mjs` (`npm run build` first). Re-run it after changing a tool's look; each WebP stays at or under 40 KB.
 - `skills/glyph-kit/` is a copy of the Glyph kit, and `public/labs/glyph-kit/` holds the three example pages the Labs page links to. Refresh both with `npm run sync:glyph-kit` from a sibling glyph-kit checkout; don't edit them by hand.
-- Type: Departure Mono (`--font-pixel`) for headings, numbers and short labels, only at `--type-px-*` sizes (multiples of 11px) and weight 400; Geist Sans for reading; Geist Mono for character grids such as diagrams and loaders.
 - Visible copy uses plain words a designer would write; no machine language (commands, paths, error codes) in UI labels.
 - Reduced motion is a hard contract: readable at rest, no parallax, no forced motion.
 - Prefer transform and opacity. Avoid layout-driving animation.
-- Per-study identity is allowed through scoped attributes such as `body[data-case-theme="synapse"]`. Synapse card hover is the reference for distinctive identity layered on shared primitives.
+- A case study's identity comes from its images and recordings. Do not theme the page around it.
 
 ## 5. Motion Quickref
 
-- `data-reveal="rise|fade|scan|scramble"` opts an element into the shared IntersectionObserver. `rise` and `fade` snap on; `scan` and media (`img`, `video`, `picture`, `figure`, `canvas`) draw in with a band sweep. Only elements that actually animate get `data-reveal-animate`; history restores and content already in view simply appear.
-- `data-reveal-delay="120"` sets a millisecond delay.
-- `data-reveal-group` staggers direct children by 60ms, capped at six steps.
-- `data-scramble` uses the shared ASCII ramp. Use `data-scramble-trigger="hover|reveal|load"` only when the default hover trigger is not right.
-- `html[data-motion="ready"]` gates hidden reveal states so no-JS remains fully visible.
-- Page-enter owns above-fold motion. Mark above-fold elements in synchronously; avoid double-fire.
-- Cells: `<i class="cell" data-level="0–8">` (CSS-only; masks come from `--dither-1…7`). Use `cells.js` to animate levels, `fillLayer` for the press (`.has-fill` host, `.fill-label` text), `createIcon`/`morphIcon` for cell icons, and `onTick(element, fn)` from `tick.js` for anything that keeps moving. All of them stop when motion is inactive.
+- Site pages have no reveal system. Content is in the HTML and visible from the first paint.
+- `--scroll-progress` drives the thin reading line on case studies. It is the only scroll-linked style.
+- `OverviewVideo.astro` with `overview-video.js` plays a recording while it is on screen and pauses it when it is not, when the tab is hidden, or when motion is off.
+- The home portrait is `ObjTurntable` with `src/assets/portrait.txt` as its static version, so it is there before WebGL and without it.
+- Labs cells: `<i class="cell" data-level="0–8">` (CSS-only; masks come from `--dither-1…7`). Use `cells.js` to animate levels, `fillLayer` for the press, and `onTick(element, fn)` from `tick.js` for anything that keeps moving. All of them stop when motion is inactive.
 
 ## 6. Content Authoring
 
@@ -122,7 +135,7 @@ stem-desk | Label
 ```
 ````
 
-`case-compare` renders a switch between rows (images, or mp4 with an optional poster); without JS every panel stays visible. `case-live` lazy-loads an iframe near the viewport and unloads it far away. `case-live-switcher` (rows `value | label | tag`, `base:` URL) swaps one query value. `case-gallery` swaps `<stem>-<theme>.webp`. Tags `Live`, `Concept`, `Before` and `Rejected` render as labels; keep concept work labelled. Never embed a demo that is listed in `private-work-source/manifest.json`; the build's leak check will fail.
+`case-compare` renders a switch between rows (images, or mp4 with an optional poster); without JS every panel stays visible. `case-live` lazy-loads an iframe near the viewport and unloads it far away. `case-live-switcher` (rows `value | label | tag`, `base:` URL) swaps one query value. `case-gallery` swaps `<stem>-<theme>.webp`. Tags `Live`, `Concept`, `Before` and `Rejected` render in parentheses after the caption title; keep concept work labelled. Never embed a demo that is listed in `private-work-source/manifest.json`; the build's leak check will fail.
 
 Renderer limits: this is a line-based custom renderer. Do not rely on nested lists, tables, or arbitrary HTML passthrough.
 
@@ -139,7 +152,8 @@ Renderer limits: this is a line-based custom renderer. Do not rely on nested lis
 - `npm run verify`
 - `npm run build`
 - `npm run check:browser`
-- Check `/`, `/case-studies/`, `/case-studies/synapse-sys/`, `/case-studies/designing-pave/`, and `/about/`.
+- `npm run audit:loops`
+- Check `/`, `/case-studies/designing-pave/`, `/case-studies/pave-new-look/`, `/case-studies/synapse-sys/`, `/about/` and `/labs/`.
 - For motion work, test reduced motion and no-JS visibility.
 
 ## 9. Agent Harness Execution Protocol
@@ -160,13 +174,13 @@ Renderer limits: this is a line-based custom renderer. Do not rely on nested lis
 
 ### Token and motion compatibility
 
-- Flag new hardcoded visual values or motion outside the existing token and reveal/scan/scramble/rise-stagger/blink vocabulary.
-  Safe path: reuse `:root` tokens and shared motion primitives; layer study-specific identity under a scoped body attribute.
+- Flag new hardcoded visual values or motion and any glyph, reveal or moving hover outside Labs.
+  Safe path: reuse `:root` tokens; keep glyph motion in Labs, and let a hover change only colour or an underline.
 
 ### No-JS and reduced-motion rest state
 
-- Flag content hidden without JavaScript, reveal content hidden at reduced motion, active reduced-motion parallax, or WebGL without readable fallback content.
-  Safe path: gate hidden reveal states through `html[data-motion="ready"]`, expose content at rest, zero scroll effects, and preserve the fallback.
+- Flag content hidden without JavaScript, content that waits for a scroll, active reduced-motion parallax, or WebGL without readable fallback content.
+  Safe path: put the content in the HTML at its final state, zero scroll effects, and preserve the fallback.
 
 ### Asserted behavior and strings
 

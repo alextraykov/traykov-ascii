@@ -4,7 +4,7 @@ category: product case study
 status: closed beta
 pubDate: 2026-05-21
 tags: [ai, product-design, design-engineering, canvas, agents]
-readTime: 11 min
+readTime: 5 min
 summary: "An AI-powered infinite canvas for research and synthesis, designed and built solo with heavy LLM assistance, now in closed beta."
 role: "Solo product designer + design engineer"
 group: "Synapse-Sys"
@@ -16,9 +16,9 @@ order: -1
 
 ## Summary
 
-Synapse-Sys started with an idea for executable relationships: what if the connection between two ideas could support the next step in exploration? I had one strong demo and a lot of unanswered product questions. I wanted something more useful than a chat box throwing text onto a canvas.
+Synapse-Sys started with a question: what if the connection between two ideas could do the next step of the thinking? I wanted something more useful than a chat box throwing text onto a canvas.
 
-I was the solo product designer and design engineer, and I built it with heavy LLM assistance across 126 commits: graph interaction, AI operations, accounts, sharing, exports, AI budgets, pricing and checkout, security boundaries and the canvas. It is a functional closed beta, nearing launch. I do not have public adoption, retention or activation numbers.
+I designed and built it alone, with heavy LLM assistance: graph interaction, AI operations, accounts, sharing, exports, AI budgets, billing and the canvas itself. It is a functional closed beta, nearing launch. I do not have public adoption, retention or activation numbers.
 
 ```case-stat
 126 | commits across the product, designed and built by me with heavy LLM assistance
@@ -31,229 +31,118 @@ I was the solo product designer and design engineer, and I built it with heavy L
 title: A working canvas
 file: public/case-studies/media/synapse-canvas-preview.mp4
 
-Open a canvas, move through the graph, select a node and keep the relationship between the material visible. This is the actual product surface.
-```
-
-## The public build log
-
-```case-timeline title: Earlier public snapshots to closed beta
-Mar 2026 | Side-panel rewrite | The same node detail, with more readable type, spacing and state controls.
-Mar 2026 | Generation states | A sandbox capture of the processing state for the node-generation operations.
-Mar 2026 | Earlier visual system | The terminal theme, node cards and toolbar, before the calmer closed-beta direction.
-Apr 2026 | Dense canvas | Generated material, operation labels, routes and selection visible at once.
-Now | Closed beta | Functional, nearing launch.
-```
-
-```case-image-grid
-title: Earlier public snapshots
-columns: 2
-public/case-studies/media/synapse-x-2026-04-performance.jpg | April 2026 / Dense canvas | An older public canvas snapshot with generated material, operation labels, routes and selection visible at once.
-public/case-studies/media/synapse-x-2026-03-side-panel-before-after.jpg | March 2026 / Side-panel rewrite | A before-and-after from the public build log: the same node detail, with more readable type, spacing and state controls.
-public/case-studies/media/synapse-x-2026-03-node-generation-states.jpg | March 2026 / Generation states | A sandbox capture of the processing state for the node-generation operations.
-public/case-studies/media/synapse-x-2026-03-visual-system.jpg | March 2026 / Earlier visual system | The terminal theme, node cards and toolbar in an earlier public snapshot, before the calmer closed-beta direction.
-```
-
-## Bring AI results back into the structure
-
-If AI made something, it had to come back as part of the person's structure: movable, editable, connectable, and useful as input to the next operation. Anything less is a chat box with a canvas painted behind it.
-
-```case-image-grid
-title: The product at a glance
-columns: 3
-public/case-studies/media/synapse-sys-design-terminal.png | 01 / The core loop | A relationship becomes an operation, then comes back as material on the canvas.
-public/case-studies/media/synapse-sys-old-2025-10-performance-ripple.png | 02 / A dependable canvas | Panning, zooming, selection and AI work had to hold together while the map moved.
-public/case-studies/media/synapse-sys-design-midnight.png | 03 / Closed beta product | The final direction made the graph, controls and product state easier to read without losing the terminal character.
+Open a canvas, move through the graph and select a node. This is the actual product.
 ```
 
 ## Turn a relationship into an operation
 
-The loop had to make sense without an onboarding tour. Bring material into the canvas, connect two nodes, choose `expand`, `compare`, `synthesise` or `summarise`, then get a result back between the original ideas.
+Bring material onto the canvas, connect two nodes, choose `expand`, `compare`, `synthesise` or `summarise`, and a result comes back between the original ideas. It is a real node in the graph: movable, editable, connectable, and useful as input to the next operation. Anything less is a chat box with a canvas painted behind it.
 
 ```case-video-copy
 title: Start with a rough idea
 file: public/case-studies/media/synapse-node-create.mp4
 
-Double-click the canvas, give an idea a name, then keep editing or connect it into the map. Synapse-Sys creates a starting description so a blank note can become useful material quickly.
+Double-click the canvas and give an idea a name. Synapse-Sys writes a starting description, so a blank note is useful quickly.
 ```
-
-```synapse-loop
-```
-
-That is the part people see first. The more interesting part is that the result is not a chat response pretending to be a feature. It is a real node in the graph, with lineage back to the relationship that made it.
-
-```case-image-grid
-title: A live canvas with the work still visible
-columns: 1
-public/case-studies/media/synapse-live-canvas.jpg | Live canvas | The graph holds source material, AI operations and generated results in one working surface.
-```
-
-## Give sharing a real boundary
-
-Sharing was another place where a nice demo could turn into a bad product call. These maps can hold source material, half-formed ideas and decisions. If anyone with a link could change the original, that would have been a crap collaboration experience with no safety in mind.
-
-So I kept the first version simple. Owners choose a 7, 30 or 90-day link, set it to view-only or forkable, and can revoke it. A fork copies the nodes, edges and groups into a new canvas in the other person's account. Nobody gets to change the original by accident.
-
-```case-image-grid
-title: Share controls
-columns: 1
-public/case-studies/media/synapse-share-controls.jpg | View or fork | The sharing surface lets owners set a link lifetime, choose View only or View + Fork, and revoke access.
-```
-
-The early share setup still has a weak spot: it does not preview what the recipient will see, or make the read-only state obvious enough. That is the next thing I would fix before a public launch, ahead of any bigger collaboration roadmap.
-
-## Build the product around the demo
-
-The graph interaction was the hook, but it could not be the whole product.
-
-To be usable, Synapse-Sys needed people to have accounts, recover access, own a canvas, share it safely, fork it, export it, understand their AI budget and get useful errors when something went wrong. The closed beta includes authentication, protected routes, ownership checks, expiring share links, operation budgets, rate limits, error reporting, settings, pricing, onboarding and public share pages.
-
-```case-video-copy
-title: Product navigation without leaving the keyboard
-file: public/case-studies/media/synapse-command-palette.mp4
-
-`Cmd + K` searches canvases or nodes. Type `>` to switch into commands for navigation, views and themes. It keeps a growing product keyboard-first instead of making people hunt through controls.
-```
-
-```synapse-trust
-```
-
-The architecture follows the same boundary as the interaction. The client shows pending work; the server owns durable graph mutation, auth checks, budget enforcement, prompt construction, provider calls and output validation.
-
-```synapse-system
-```
-
-Billing made that less theoretical. The project started on Lemon Squeezy, and after a merchant rejection I looked at moving to Stripe. Stripe solved the immediate issue but put tax handling back on the product. Ew. Can't deal with that. My only viable move was Polar as Merchant of Record. Because billing sits behind a provider interface, none of those changes meant rewriting pricing, plan state or AI budgets. The pricing and checkout flows are built; paid checkout stays off while the closed beta runs.
-
-```case-image-grid
-title: Billing and operation budget
-columns: 1
-public/case-studies/media/synapse-live-billing-usage.jpg | Plan, usage and limits | The product keeps plan context and the monthly AI-operation budget in the same place.
-```
-
-```synapse-billing
-```
-
-AI operations needed the same thinking. A quick ghost suggestion does not need the same quality bar as a synthesis result. URL extraction needs SSRF protection; streaming needs cancellation, heartbeats and server-derived prompts. And every operation needs budget enforcement.
-
-```case-image-grid
-title: Different AI operations, different product states
-columns: 3
-public/case-studies/media/synapse-ghost-node.jpg | Ghost suggestion | A suggested node stays provisional until somebody accepts it.
-public/case-studies/media/synapse-generation-state.jpg | Generation state | The canvas makes active work visible while an operation is running.
-public/case-studies/media/synapse-link-preview.jpg | URL material | Extracted source content becomes structured material that can enter the canvas.
-```
-
-```synapse-ai-layer
-```
-
-For rate limits, I chose to fail closed when Redis has a problem. That can block a legitimate person during infrastructure trouble. Failing open can mean uncontrolled spend or abuse. I chose the more annoying failure mode on purpose.
-
-```synapse-prompt-boundary
-```
-
-User-authored text is treated as content, never as trusted instruction. The server owns the operation spec, prompt construction, budget check, provider call and output validation before anything becomes canvas material.
-
-```case-image-grid
-title: AI behaviour stays under product control
-columns: 1
-public/case-studies/media/synapse-live-ai-behavior.jpg | Output behaviour | People can tune the tone of AI output, while structural operations and security rules stay protected by the product.
-```
-
-## Make the canvas hold under pressure
-
-I chose hybrid rendering for the infinite canvas because neither obvious option did the full job. Konva handles the grid, edges, hit regions, connection previews and selection geometry; HTML renders editable node cards above the canvas using the same viewport transform. Nodes behave like interface objects (text selection, editing, resize handles, tooltips, buttons, context menus, accessible markup), while edges behave like graph geometry: routing, labels, invisible hit regions, bridge arcs and zoom-compensated strokes.
-
-```synapse-rendering
-```
-
-The price is coordination. Pan, zoom, drag, culling, selection, resize, hit-testing and side-panel focus all have to agree on one coordinate system. It is the least bad trade I found. It still glitches out from time to time, and that's the best I could manage with my limited engineering capabilities. What matters is that rich nodes stay editable and edges stay readable.
-
-```case-video-copy
-title: Keep a growing canvas editable
-file: public/case-studies/media/synapse-toolbar-capabilities.mp4
-
-Pan, box-select and tidy the map without leaving it; saved canvases also carry recovery controls for finding work again, undo and redo.
-```
-
-Once the canvas gets dense, edge routing matters as much as node design. I tried a clever PCB-style staircase fan-out with shared ports because it looked impressive. It only looked impressive; it was way worse to read. The version I kept uses orthogonal paths, clear elbow stubs, obstacle avoidance, bridge arcs, labels and priority rules for selected, hovered and active edges. Don't ask me how many hours I sank into getting this right.
 
 ```case-video-copy
 title: Using an edge as a command
 file: public/case-studies/media/edge-operations.mp4
 
-The recording shows the readable paths, operation affordances, labels and enough context to follow one relationship through the busy map of edges.
+One relationship, its labels and its operations, followed through a busy map.
 ```
 
-```synapse-edge-routing
+If every related concept became a permanent node, the canvas would turn into an AI cleanup job. So suggestions arrive as ghost nodes: visible and connected, but outside the graph until somebody accepts them.
+
+```case-image-grid
+title: Suggested, running, extracted
+columns: 3
+public/case-studies/media/synapse-ghost-node.jpg | Ghost suggestion | Provisional until somebody accepts it.
+public/case-studies/media/synapse-generation-state.jpg | Generation | The canvas shows what is running and where.
+public/case-studies/media/synapse-link-preview.jpg | URL material | Extracted content becomes a node you can work with.
 ```
 
-The useful test is simple: can someone follow one relationship once the graph gets busy? “Look at this routing algorithm” is not a user job.
+## Give sharing a real boundary
 
-AI suggestions had their own version of the same problem. If every related concept becomes a permanent node, the canvas turns into an AI cleanup job. So suggestions became ghost nodes: visible and connected, but outside the committed graph until somebody accepts them.
+These maps can hold source material, half-formed ideas and decisions, so nobody should be able to change an original through a link. Owners choose a 7, 30 or 90-day link, make it view-only or forkable, and can revoke it. A fork copies everything into a new canvas in the other person's account.
 
-```synapse-ghosts
+```case-image-grid
+title: Share controls
+columns: 1
+public/case-studies/media/synapse-share-controls.jpg | View or fork | Set how long a link lives, choose View only or View + Fork, and revoke it.
 ```
 
-The authorship boundary is the commit. Visible does not mean accepted.
+The early share setup still has a weak spot. It does not preview what the recipient will see, or make the read-only state obvious enough. That is the next thing I would fix before a public launch.
 
-Canvas performance is part of trust too. If panning stutters, zoom jumps away from the cursor or selected nodes disappear during culling, the map stops feeling like a place where somebody can think.
+## Build the product around the demo
+
+The graph was the hook, but it could not be the whole product. The closed beta has authentication, ownership checks, expiring share links, operation budgets, rate limits, error reporting, settings, pricing and onboarding.
+
+```case-video-copy
+title: Product navigation without leaving the keyboard
+file: public/case-studies/media/synapse-command-palette.mp4
+
+`Cmd + K` searches canvases and nodes. Type `>` for navigation, views and themes.
+```
+
+The client shows pending work. The server owns every durable change: auth checks, budgets, prompt construction, provider calls and output validation. Text that people write is treated as content, never as a trusted instruction.
+
+Billing tested that split. The project started on Lemon Squeezy, and after a merchant rejection I looked at Stripe, which put tax handling back on the product. Ew. I moved to Polar as Merchant of Record. Billing sits behind a provider interface, so none of it meant rewriting pricing, plans or budgets. Paid checkout stays off while the closed beta runs.
+
+```case-image-grid
+title: Plan and budget
+columns: 1
+public/case-studies/media/synapse-live-billing-usage.jpg | Plan, usage and limits | The plan and the monthly AI budget sit in the same place.
+```
+
+When Redis has a problem, rate limits fail closed. That can block a legitimate person during an outage. Failing open can mean uncontrolled spend or abuse, so I chose the more annoying failure on purpose.
+
+## Make the canvas hold under pressure
+
+Neither obvious way to render an infinite canvas did the full job. Konva draws the grid, edges and selection. HTML renders the editable node cards above it with the same viewport transform. Nodes behave like interface objects, and edges behave like graph geometry.
+
+The price is coordination: pan, zoom, drag, selection and resize all have to agree on one coordinate system. It still glitches from time to time, and that is the best I could manage with my engineering skills.
 
 ```case-video-copy
 title: Canvas performance: preserve place
 file: public/case-studies/media/canvas-performance.mp4
 
-Panning, zooming, selection and side-panel detail have to remain coherent while the viewport changes. The object under the cursor should stay there.
+The object under the cursor stays there while the view changes.
 ```
 
-```synapse-performance
-```
+Edge routing mattered as much as the nodes. I tried a PCB-style staircase fan-out because it looked impressive. It was much worse to read. The version I kept uses right-angled paths, obstacle avoidance, bridge arcs and priority for the selected edge. The test is whether someone can follow one relationship once the graph gets busy. “Look at this routing algorithm” is not a user job.
 
-The work includes cursor-stable zoom, trackpad behaviour closer to Figma, viewport culling, selected-node protection, touch handling, gesture throttling and session-only positions while a person is moving nodes.
+## Turn the volume down
 
-## Keep the visual identity useful
+The first direction was black, phosphor green, pixel shadows and scanlines. It gave Synapse-Sys a shape fast, and it made nearly every surface shout. I kept the terminal character and made it support the canvas, with less glow, better contrast and content first. [Designing Synapse-Sys](/case-studies/designing-synapse-sys/) covers that work.
 
-The first direction was black, phosphor green, VT323, pixel shadows, scanlines and terminal boot behaviour. It gave Synapse-Sys a shape fast. It also made nearly every surface shout.
-
-I kept the terminal character and made it support the canvas: secondary greens, reduced glow, better contrast, fixed wrapping, clearer tooltips and node passes that put content first.
-
-```synapse-taste
+```case-image-grid
+title: Turning it down
+columns: 2
+public/case-studies/media/synapse-sys-old-2025-01-node-input-icons.png | January 2025 | Green on black, and nearly every surface shouts.
+public/case-studies/media/synapse-sys-design-midnight.png | Closed beta | Midnight keeps the terminal and gives nodes, routes and state a clear order.
 ```
 
 ```case-image-grid
-title: From expressive direction to calmer product
+title: From the public build log
 columns: 2
-note: The terminal character stayed. The canvas, controls and node content became easier to scan.
-public/case-studies/media/synapse-sys-old-2025-01-node-input-icons.png | Early command surface | Terminal cards and green-on-black contrast established the direction before the graph controls were mature.
-public/case-studies/media/synapse-sys-design-midnight.png | Closed beta direction | Midnight keeps the terminal identity while giving nodes, routes, toolbar and state clearer hierarchy.
+public/case-studies/media/synapse-x-2026-04-performance.jpg | April 2026 | A dense canvas, with generated material, operation labels and routes visible at once.
+public/case-studies/media/synapse-x-2026-03-side-panel-before-after.jpg | March 2026 | The side panel before and after, with more readable type, spacing and state controls.
 ```
-
-Glow became an interaction signal instead of wallpaper. Orthogonal edges, operation labels, selected-route priority and provisional ghost nodes make relationships readable as actions rather than decoration.
 
 ## Work with LLMs without handing them the product
 
-I built Synapse-Sys with heavy LLM assistance. Like, heavy. The models made execution much faster, and they unblocked me in areas where I had no prior experience: security, databases, accounts, auth, backend. What they did not decide was how the product worked, where data could move, what counted as finished or which failures needed attention first.
+The models made execution much faster, and they unblocked me in areas where I had no prior experience: security, databases, auth, backend. They did not decide how the product worked, where data could move or what counted as finished.
 
-The useful constraints were simple:
-
-- Architecture rules defined product and security boundaries.
-- Phase plans kept implementation work scoped.
-- Product and interaction specs defined behaviour before code.
-- Design audits turned weak points into implementation waves.
-- Server-action rules prevented casual client-side data mutation.
-- Tests protected routing, culling, budgets, imports, sharing and edge operations.
-
-The models are excellent at executing a decided interaction, and equally excellent at turning an undecided one into 600 plausible lines of future regret. Whenever my rule was vague, the code made the vagueness more expensive.
+Architecture rules, phase plans and interaction specs came before code, and tests protected routing, budgets, sharing and edge operations. The models are excellent at executing a decided interaction, and equally excellent at turning an undecided one into 600 plausible lines of future regret.
 
 ## What is left before launch
 
-The product works. I have not publicly launched it or measured adoption, retention, activation, generated-node reuse or ghost-node acceptance. Before launch, the work is the boring but necessary kind:
-
-- Measure the activation loop: first node, first edge, first AI operation, first branch and first share.
-- Move onboarding state server-side so it survives devices.
-- Close RLS migration drift and add more integration coverage around the database, RLS and webhooks.
-- Keep reducing visual noise so the terminal identity supports content.
+- Measure activation: first node, first edge, first AI operation, first branch and first share.
+- Move onboarding state to the server so it survives devices.
+- Close RLS migration drift and add integration tests around the database and webhooks.
 - Build a small template gallery before adding more AI operations.
 
 ## In short
 
-The first fast version of Synapse-Sys had one strong demo and an unsafe core interaction. The closed beta survived contact with a much less flattering set of conditions than the demo: accounts, sharing, budgets, billing, rate limits and a canvas that has to stay put under the cursor. That is where it is now: functional, close to launch, and still waiting for the harder answer, which is whether people come back to use it again.
+The first version of Synapse-Sys had one strong demo and an unsafe core interaction. The closed beta holds up under much less flattering conditions: accounts, sharing, budgets, billing, rate limits and a canvas that has to stay put under the cursor. It is still waiting for the harder answer, which is whether people come back to use it again.

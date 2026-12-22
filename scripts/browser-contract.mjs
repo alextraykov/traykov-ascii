@@ -196,7 +196,7 @@ async function assertBookingPath(result, page, mode, route) {
     route.name === "contact"
       ? "#book-a-call[data-booking-modal-open]"
       : route.name === "synapse-sys"
-        ? ".case-contact-prompt__actions a[data-booking-modal-open]"
+        ? ".site-footer a[data-booking-modal-open]"
         : undefined;
   if (!selector) return;
 
@@ -812,12 +812,13 @@ async function positionOverviewToggleInPartialViewport(page, video) {
   });
 }
 
+// On phones the navigation scrolls away, so its bottom edge can sit above the viewport.
 async function moveOverviewVideoBehindHeader(page, video) {
   await video.evaluate((candidate) => {
     if (!(candidate instanceof HTMLVideoElement)) return;
     const header = document.querySelector(".site-nav");
     const rect = candidate.getBoundingClientRect();
-    const headerBottom = header instanceof HTMLElement ? header.getBoundingClientRect().bottom : 0;
+    const headerBottom = header instanceof HTMLElement ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
     const desiredBottom = Math.max(0, headerBottom - 1);
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     const nextScroll = Math.max(0, Math.min(maxScroll, window.scrollY + rect.bottom - desiredBottom));
@@ -831,9 +832,9 @@ async function moveOverviewVideoBehindHeader(page, video) {
       if (!(candidate instanceof HTMLVideoElement)) return false;
       const header = document.querySelector(".site-nav");
       const root = candidate.closest("[data-overview-video]");
-      const caption = root?.querySelector(".project-overview__caption");
+      const caption = root?.closest("[data-work-card]")?.querySelector(".work-card__copy");
       const videoRect = candidate.getBoundingClientRect();
-      const headerBottom = header instanceof HTMLElement ? header.getBoundingClientRect().bottom : 0;
+      const headerBottom = header instanceof HTMLElement ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
       const captionRect = caption instanceof HTMLElement ? caption.getBoundingClientRect() : undefined;
       const captionVisible = Boolean(
         captionRect && captionRect.bottom > headerBottom && captionRect.top < window.innerHeight
@@ -847,9 +848,9 @@ async function moveOverviewVideoBehindHeader(page, video) {
     if (!(candidate instanceof HTMLVideoElement)) return undefined;
     const header = document.querySelector(".site-nav");
     const root = candidate.closest("[data-overview-video]");
-    const caption = root?.querySelector(".project-overview__caption");
+    const caption = root?.closest("[data-work-card]")?.querySelector(".work-card__copy");
     const videoRect = candidate.getBoundingClientRect();
-    const headerBottom = header instanceof HTMLElement ? header.getBoundingClientRect().bottom : 0;
+    const headerBottom = header instanceof HTMLElement ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
     const captionRect = caption instanceof HTMLElement ? caption.getBoundingClientRect() : undefined;
     return {
       paused: candidate.paused,
@@ -870,7 +871,7 @@ async function moveOverviewVideoBelowHeader(page, video) {
     if (!(candidate instanceof HTMLVideoElement)) return;
     const header = document.querySelector(".site-nav");
     const rect = candidate.getBoundingClientRect();
-    const headerBottom = header instanceof HTMLElement ? header.getBoundingClientRect().bottom : 0;
+    const headerBottom = header instanceof HTMLElement ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
     const desiredTop = headerBottom + 1;
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     const nextScroll = Math.max(0, Math.min(maxScroll, window.scrollY + rect.top - desiredTop));
@@ -884,7 +885,7 @@ async function moveOverviewVideoBelowHeader(page, video) {
       if (!(candidate instanceof HTMLVideoElement)) return false;
       const header = document.querySelector(".site-nav");
       const rect = candidate.getBoundingClientRect();
-      const headerBottom = header instanceof HTMLElement ? header.getBoundingClientRect().bottom : 0;
+      const headerBottom = header instanceof HTMLElement ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
       const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, headerBottom));
       return rect.top >= headerBottom && rect.height > 0 && visibleHeight / rect.height >= 0.5;
     }
@@ -892,7 +893,7 @@ async function moveOverviewVideoBelowHeader(page, video) {
 }
 
 async function assertHomepagePlayback(result, page, mode) {
-  const paveLead = page.locator('[data-project-overview="designing-pave"] [data-overview-video-media]').first();
+  const paveLead = page.locator('[data-work-card="designing-pave"] [data-overview-video-media]').first();
 
   if (mode.name === "no-js") return;
 
@@ -912,7 +913,7 @@ async function assertHomepagePlayback(result, page, mode) {
       return;
     }
 
-    const toggle = page.locator('[data-project-overview="designing-pave"] [data-overview-video-toggle]').first();
+    const toggle = page.locator('[data-work-card="designing-pave"] [data-overview-video-toggle]').first();
     const partialViewport = await positionOverviewToggleInPartialViewport(page, paveLead);
     await toggle.click();
     const explicitPlay = await waitForOverviewVideo(
@@ -960,7 +961,7 @@ async function assertHomepagePlayback(result, page, mode) {
     return;
   }
 
-  const paveToggle = page.locator('[data-project-overview="designing-pave"] [data-overview-video-toggle]').first();
+  const paveToggle = page.locator('[data-work-card="designing-pave"] [data-overview-video-toggle]').first();
   const headerOcclusion = await moveOverviewVideoBehindHeader(page, paveLead);
   const restoresBelowHeader = await moveOverviewVideoBelowHeader(page, paveLead);
   const resumesAfterHeaderOcclusion = await waitForOverviewVideo(
@@ -980,7 +981,7 @@ async function assertHomepagePlayback(result, page, mode) {
     addFailure(
       result,
       "homepage-overview-header-occlusion",
-      "Overview playback continued when its video was covered by the fixed header and only its caption remained visible.",
+      "Overview playback continued when its video was covered by the sticky header and only its text remained visible.",
       result.homepagePlayback
     );
   }
@@ -1074,49 +1075,50 @@ async function assertHomepagePlayback(result, page, mode) {
     );
   }
 
-  const synapseLead = page.locator('[data-project-overview="designing-synapse-sys"] [data-overview-video-media]').first();
-  await moveOverviewVideoBelowHeader(page, synapseLead);
-  const synapsePlaying = await waitForOverviewVideo(
+  // The manual pause above is remembered, so the automatic path needs a fresh page.
+  await page.reload({ waitUntil: "load" });
+  await moveOverviewVideoBelowHeader(page, paveLead);
+  const freshPlaying = await waitForOverviewVideo(
     page,
-    synapseLead,
+    paveLead,
     (video) => video instanceof HTMLVideoElement && !video.paused && video.currentTime > 0
   );
-  const synapseLeavesViewport = await moveOverviewVideoOffscreen(page, synapseLead);
-  const synapseOffscreenPaused = await waitForOverviewVideo(
+  const freshLeavesViewport = await moveOverviewVideoOffscreen(page, paveLead);
+  const freshOffscreenPaused = await waitForOverviewVideo(
     page,
-    synapseLead,
+    paveLead,
     (video) => {
       if (!(video instanceof HTMLVideoElement)) return false;
       const rect = video.getBoundingClientRect();
       return video.paused && (rect.bottom <= 0 || rect.top >= window.innerHeight);
     }
   );
-  await moveOverviewVideoBelowHeader(page, synapseLead);
-  const synapseResumes = await waitForOverviewVideo(
+  await moveOverviewVideoBelowHeader(page, paveLead);
+  const freshResumes = await waitForOverviewVideo(
     page,
-    synapseLead,
+    paveLead,
     (video) => video instanceof HTMLVideoElement && !video.paused && video.currentTime > 0
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   const dynamicReducedMotionPauses = await waitForOverviewVideo(
     page,
-    synapseLead,
+    paveLead,
     (video) => video instanceof HTMLVideoElement && video.paused
   );
   await page.emulateMedia({ reducedMotion: "no-preference" });
   Object.assign(result.homepagePlayback, {
-    synapsePlaying,
-    synapseLeavesViewport,
-    synapseOffscreenPaused,
-    synapseResumes,
+    freshPlaying,
+    freshLeavesViewport,
+    freshOffscreenPaused,
+    freshResumes,
     dynamicReducedMotionPauses
   });
 
   if (
-    !synapsePlaying ||
-    !synapseLeavesViewport ||
-    !synapseOffscreenPaused ||
-    !synapseResumes ||
+    !freshPlaying ||
+    !freshLeavesViewport ||
+    !freshOffscreenPaused ||
+    !freshResumes ||
     !dynamicReducedMotionPauses
   ) {
     addFailure(
@@ -1132,12 +1134,12 @@ async function assertInitialWorkFragmentPlayback(result, page, mode, viewport) {
   if (mode.name !== "normal" || viewport.width > 390) return;
 
   const probe = await page.context().newPage();
-  const loadingSource = "/case-studies/media/pave-loading-system.mp4";
-  const loadingRequests = [];
+  const leadSource = "/case-studies/media/pave-portfolio-loop.mp4";
+  const otherRecordings = [];
   probe.on("request", (request) => {
     const requestUrl = new URL(request.url());
-    if (requestUrl.origin === baseOrigin && requestUrl.pathname === loadingSource) {
-      loadingRequests.push({ type: request.resourceType(), url: relativeUrl(request.url()) });
+    if (requestUrl.origin === baseOrigin && requestUrl.pathname.endsWith(".mp4") && requestUrl.pathname !== leadSource) {
+      otherRecordings.push(relativeUrl(request.url()));
     }
   });
 
@@ -1149,60 +1151,19 @@ async function assertInitialWorkFragmentPlayback(result, page, mode, viewport) {
       { timeout: 10_000 }
     );
 
-    const paveLead = probe.locator('[data-project-overview="designing-pave"] [data-overview-video-media]').first();
-    const paveUsable = await waitForOverviewVideo(
+    const lead = probe.locator('[data-work-card="designing-pave"] [data-overview-video-media]').first();
+    const leadPlaying = await waitForOverviewVideo(
       probe,
-      paveLead,
+      lead,
       (video) => video instanceof HTMLVideoElement && !video.paused && video.currentTime > 0
     );
-    const state = await probe.evaluate(() => {
-      const loading = document.querySelector(
-        '#pave-loading-work [data-overview-video-media]'
-      );
-      const pave = document.querySelector(
-        '[data-project-overview="designing-pave"] [data-overview-video-media]'
-      );
-      const readVideo = (candidate) => {
-        if (!(candidate instanceof HTMLVideoElement)) return undefined;
-        const rect = candidate.getBoundingClientRect();
-        const bufferedEnd = candidate.buffered.length ? candidate.buffered.end(candidate.buffered.length - 1) : 0;
-        return {
-          paused: candidate.paused,
-          readyState: candidate.readyState,
-          bufferedEnd,
-          source: candidate.querySelector("source")?.getAttribute("src") || "",
-          rect: { top: rect.top, bottom: rect.bottom }
-        };
-      };
+    result.homepageInitialWorkPlayback = { url: relativeUrl(probe.url()), leadPlaying, otherRecordings };
 
-      return {
-        pathname: window.location.pathname,
-        hash: window.location.hash,
-        loading: readVideo(loading),
-        pave: readVideo(pave)
-      };
-    });
-    result.homepageInitialWorkPlayback = { ...state, paveUsable, loadingRequests };
-
-    const loading = state.loading;
-    const loadingIsUnbuffered =
-      loading &&
-      loading.source === loadingSource &&
-      loading.paused &&
-      loading.readyState === 0 &&
-      loading.bufferedEnd === 0 &&
-      loading.rect.bottom <= 0;
-    if (
-      state.pathname !== "/" ||
-      state.hash !== "#work" ||
-      !paveUsable ||
-      !loadingIsUnbuffered ||
-      loadingRequests.length
-    ) {
+    if (relativeUrl(probe.url()) !== "/#work" || !leadPlaying || otherRecordings.length) {
       addFailure(
         result,
         "homepage-initial-work-playback",
-        "Initial Work navigation started or buffered the offscreen Pave-loading video before the final fragment position settled.",
+        "The old case-study index address must land on the work, play the first recording and load no other.",
         result.homepageInitialWorkPlayback
       );
     }
@@ -1212,7 +1173,6 @@ async function assertInitialWorkFragmentPlayback(result, page, mode, viewport) {
 }
 
 async function assertHomepageSamePathAnchors(result, page, mode) {
-  const latestSelector = '[data-homepage-timeline-link][href="#latest-work"]';
   const workLink = page.locator(".site-nav nav a").filter({ hasText: "Work" }).first();
   const brand = page.locator(".site-nav .brand").first();
   const state = { mode: mode.name };
@@ -1254,13 +1214,6 @@ async function assertHomepageSamePathAnchors(result, page, mode) {
       await settleLayout(page);
       state.coldWork = relativeSample(await pollPage(readScroll, (sample) => new URL(sample.url).hash === "#work"));
 
-      await clickNativeAnchor(page.locator(latestSelector).first(), "Latest");
-      await page.waitForURL((url) => url.hash === "#latest-work");
-      await settleLayout(page);
-      state.latestFromWork = relativeSample(
-        await pollPage(readScroll, (sample) => new URL(sample.url).hash === "#latest-work")
-      );
-
       await clickNativeAnchor(workLink, "Work");
       await page.waitForURL((url) => url.hash === "#work");
       await settleLayout(page);
@@ -1283,8 +1236,8 @@ async function assertHomepageSamePathAnchors(result, page, mode) {
 
       await page.goto(localUrl("/"), { waitUntil: "load" });
       await settleLayout(page);
-      await clickNativeAnchor(page.locator(latestSelector).first(), "Latest");
-      await page.waitForURL((url) => url.hash === "#latest-work");
+      await clickNativeAnchor(workLink, "Work");
+      await page.waitForURL((url) => url.hash === "#work");
       await settleLayout(page);
       await clickNativeAnchor(brand, "brand");
       await page.waitForURL((url) => url.pathname === "/" && url.hash === "");
@@ -1299,9 +1252,8 @@ async function assertHomepageSamePathAnchors(result, page, mode) {
     await page.waitForFunction(() => window.location.hash === "#work");
     state.coldWork = { url: relativeUrl(page.url()), scrollY: await page.evaluate(() => window.scrollY) };
 
-    await page.locator(latestSelector).first().click();
-    await page.waitForFunction(() => window.location.hash === "#latest-work");
-    state.latestFromWork = { url: relativeUrl(page.url()), scrollY: await page.evaluate(() => window.scrollY) };
+    // Read to the end first, so the Work link has to bring the reader back up.
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
 
     await workLink.click();
     await page.waitForFunction(() => window.location.hash === "#work");
@@ -1332,8 +1284,8 @@ async function assertHomepageSamePathAnchors(result, page, mode) {
 
     await page.goto(localUrl("/"), { waitUntil: "domcontentloaded" });
     await page.waitForLoadState("load");
-    await page.locator(latestSelector).first().click();
-    await page.waitForFunction(() => window.location.hash === "#latest-work");
+    await workLink.click();
+    await page.waitForFunction(() => window.location.hash === "#work");
     await brand.click();
     await page.waitForFunction(() => window.location.hash === "" && window.scrollY <= 4);
     state.brandFromInitialRoot = { url: relativeUrl(page.url()), scrollY: await page.evaluate(() => window.scrollY) };
@@ -1363,247 +1315,40 @@ async function assertHomepageSamePathAnchors(result, page, mode) {
   }
 }
 
-async function assertHomepageTimeline(result, page, mode, route) {
-  if (route.name !== "home") return;
-
-  const timeline = page.locator("[data-homepage-timeline]");
-  const expectedTargets = [
-    "latest-work",
-    "breathing-grids-work",
-    "pave-loading-work",
-    "designing-pave-overview",
-    "designing-synapse-sys-overview",
-    "pipelines-overview",
-    "connection-central-overview"
-  ];
-  const expectedSource = "/case-studies/media/pave-loading-system.mp4";
-  const expectedPoster = "/case-studies/media/pave-loading-system-poster.jpg";
-  const count = await timeline.count();
-  const detail = { count };
-  result.homepageTimeline = detail;
-
-  if (count !== 1) {
-    addFailure(result, "homepage-timeline-count", "Homepage latest-work timeline is not unique.", detail);
-    return;
-  }
-
-  const state = await timeline.evaluate((element) => {
-    const links = [...element.querySelectorAll("[data-homepage-timeline-link]")].map((link) => ({
-      target: link.getAttribute("data-homepage-timeline-target") || "",
-      href: link instanceof HTMLAnchorElement ? new URL(link.href).hash : "",
-      current: link.getAttribute("aria-current") || ""
-    }));
-    const video = element.querySelector("[data-overview-video-media]");
-    const videoRoot = video?.closest("[data-overview-video]");
-    const toggle = videoRoot?.querySelector("[data-overview-video-toggle]");
-    const toggleRect = toggle?.getBoundingClientRect();
-    const toggleStyle = toggle instanceof HTMLElement ? getComputedStyle(toggle) : null;
-
-    return {
-      ready: element.getAttribute("data-homepage-timeline-ready") || "",
-      links,
-      video:
-        video instanceof HTMLVideoElement
-          ? {
-              source: video.querySelector("source")?.getAttribute("src") || "",
-              width: Number.parseInt(video.getAttribute("width") || "", 10) || 0,
-              height: Number.parseInt(video.getAttribute("height") || "", 10) || 0,
-              muted: video.muted,
-              loop: video.loop,
-              playsInline: video.playsInline,
-              preload: video.preload,
-              autoplay: video.autoplay,
-              controls: video.controls,
-              controlsAttribute: video.hasAttribute("controls"),
-              poster: video.getAttribute("poster") || "",
-              ready: videoRoot?.getAttribute("data-overview-video-ready") || "",
-              toggle: {
-                hidden: toggle instanceof HTMLButtonElement ? toggle.hidden : true,
-                ariaLabel: toggle?.getAttribute("aria-label") || "",
-                ariaPressed: toggle?.getAttribute("aria-pressed") || "",
-                visible: Boolean(
-                  toggle instanceof HTMLButtonElement &&
-                    !toggle.hidden &&
-                    toggleStyle?.display !== "none" &&
-                    toggleStyle?.visibility !== "hidden" &&
-                    (toggleRect?.width || 0) >= 44 &&
-                    (toggleRect?.height || 0) >= 44
-                )
-              }
-            }
-          : undefined
-    };
-  });
-  Object.assign(detail, state);
-
-  const linksValid =
-    state.links.length === expectedTargets.length &&
-    expectedTargets.every(
-      (target, index) => state.links[index]?.target === target && state.links[index]?.href === `#${target}`
-    ) &&
-    state.links.some((link) => link.current === "location");
-  const video = state.video;
-  const basicVideoValid =
-    video &&
-    video.source === expectedSource &&
-    video.width === 1280 &&
-    video.height === 720 &&
-    video.muted &&
-    video.loop &&
-    video.playsInline &&
-    video.preload === "none" &&
-    !video.autoplay &&
-    video.poster === expectedPoster;
-  const modeValid =
-    mode.name === "no-js"
-      ? video?.controls && video.controlsAttribute && video.toggle.hidden
-      : state.ready === "true" && video?.ready === "true" && !video.controls && !video.controlsAttribute && video.toggle.visible &&
-        Boolean(video.toggle.ariaLabel) && ["true", "false"].includes(video.toggle.ariaPressed);
-
-  if (!linksValid || !basicVideoValid || !modeValid) {
-    addFailure(
-      result,
-      "homepage-timeline-contract",
-      "Latest-work timeline lost its anchors, combined media, or progressive playback fallback.",
-      detail
-    );
-  }
-
-  if (mode.name === "no-js" || !video) return;
-
-  const latestVideo = timeline.locator("[data-overview-video-media]").first();
-  await latestVideo.scrollIntoViewIfNeeded();
-
-  if (mode.name === "reduced-motion") {
-    const startsPaused = await latestVideo.evaluate((candidate) => candidate instanceof HTMLVideoElement && candidate.paused);
-    const toggle = timeline.locator("[data-overview-video-toggle]").first();
-    await toggle.click();
-    const explicitPlay = await waitForOverviewVideo(
-      page,
-      latestVideo,
-      (candidate) => candidate instanceof HTMLVideoElement && !candidate.paused && candidate.currentTime > 0
-    );
-    result.homepageLatestPlayback = { mode: mode.name, startsPaused, explicitPlay };
-
-    if (!startsPaused || !explicitPlay) {
-      addFailure(
-        result,
-        "homepage-timeline-reduced-motion",
-        "Reduced-motion visitors must start the combined latest-work recording explicitly.",
-        result.homepageLatestPlayback
-      );
-    }
-    return;
-  }
-
-  const autoplay = await waitForOverviewVideo(
-    page,
-    latestVideo,
-    (candidate) => candidate instanceof HTMLVideoElement && !candidate.paused && candidate.currentTime > 0
-  );
-  const leavesViewport = await moveOverviewVideoOffscreen(page, latestVideo);
-  const offscreenPaused = await waitForOverviewVideo(
-    page,
-    latestVideo,
-    (candidate) => candidate instanceof HTMLVideoElement && candidate.paused
-  );
-  await latestVideo.scrollIntoViewIfNeeded();
-  const resumes = await waitForOverviewVideo(
-    page,
-    latestVideo,
-    (candidate) => candidate instanceof HTMLVideoElement && !candidate.paused && candidate.currentTime > 0
-  );
-  const toggle = timeline.locator("[data-overview-video-toggle]").first();
-  await toggle.click();
-  const manualPause = await waitForOverviewVideo(
-    page,
-    latestVideo,
-    (candidate) => candidate instanceof HTMLVideoElement && candidate.paused
-  );
-  await moveOverviewVideoOffscreen(page, latestVideo);
-  await latestVideo.scrollIntoViewIfNeeded();
-  const manualPausePersists = await waitForOverviewVideo(
-    page,
-    latestVideo,
-    (candidate) => candidate instanceof HTMLVideoElement && candidate.paused
-  );
-  result.homepageLatestPlayback = {
-    mode: mode.name,
-    autoplay,
-    leavesViewport,
-    offscreenPaused,
-    resumes,
-    manualPause,
-    manualPausePersists
-  };
-
-  if (!autoplay || !leavesViewport || !offscreenPaused || !resumes || !manualPause || !manualPausePersists) {
-    addFailure(
-      result,
-      "homepage-timeline-playback",
-      "Combined latest-work video did not preserve its in-view, offscreen, and manual-pause lifecycle.",
-      result.homepageLatestPlayback
-    );
-  }
-}
-
 async function assertHomepageVisualOverviews(result, page, mode, route, viewport) {
   if (route.name !== "home") return;
 
+  // Pave first, then the rest. One picture or recording for each study.
   const contracts = [
-    {
-      id: "designing-pave",
-      href: "/case-studies/designing-pave/",
-      media: [
-        { kind: "video", source: "/case-studies/media/pave-portfolio-loop.mp4" },
-        { kind: "video", source: "/case-studies/media/homepage-loops/pave-plan-mode-loop.mp4" },
-        { kind: "video", source: "/case-studies/media/homepage-loops/pave-direct-edit-loop.mp4" }
-      ]
-    },
-    {
-      id: "pipelines",
-      href: "/case-studies/pipelines/",
-      media: [
-        { kind: "image", source: "/case-studies/quickbase/pipelines-oauth-connect-anatomy.webp" },
-        { kind: "image", source: "/case-studies/quickbase/pipelines-code-mode.webp" }
-      ]
-    },
-    {
-      id: "connection-central",
-      href: "/case-studies/connection-central/",
-      media: [
-        { kind: "image", source: "/case-studies/quickbase/cc-v2-ia-flow.webp" },
-        { kind: "image", source: "/case-studies/quickbase/cc-resources-detail-two-pane.webp" },
-        { kind: "image", source: "/case-studies/quickbase/cc-pipelines-list.webp" }
-      ]
-    },
-    {
-      id: "designing-synapse-sys",
-      href: "/case-studies/designing-synapse-sys/",
-      media: [
-        { kind: "video", source: "/case-studies/media/homepage-loops/synapse-earlier-canvas.mp4" },
-        { kind: "video", source: "/case-studies/media/homepage-loops/synapse-earlier-toolbar.mp4" },
-        { kind: "image", source: "/case-studies/media/homepage-posters/synapse-edge-operations.jpg" }
-      ]
-    }
-  ];
+    { id: "designing-pave", media: [{ kind: "video", source: "/case-studies/media/pave-portfolio-loop.mp4" }] },
+    { id: "pave-new-look", media: [{ kind: "image", source: "/case-studies/pave-light-mode/live/home-light.webp" }] },
+    { id: "pave-loading-animation", media: [{ kind: "image", source: "/case-studies/media/pave-loading-system-poster.jpg" }] },
+    { id: "pipelines", media: [{ kind: "image", source: "/case-studies/quickbase/pipelines-ai-step-creation-flow.webp" }] },
+    { id: "connection-central", media: [{ kind: "image", source: "/case-studies/quickbase/cc-pipelines-list.webp" }] },
+    { id: "synapse-sys", media: [{ kind: "image", source: "/case-studies/media/synapse-sys-design-midnight.png" }] }
+  ].map((contract) => ({ ...contract, href: `/case-studies/${contract.id}/` }));
+
+  const order = await page.locator("[data-work-card]").evaluateAll((cards) => cards.map((card) => card.dataset.workCard));
+  if (order.join() !== contracts.map((contract) => contract.id).join()) {
+    addFailure(result, "homepage-work-order", "Home does not list the public case studies in order, Pave first.", order);
+  }
 
   result.homepageOverviews = [];
   for (const contract of contracts) {
-    const selector = `[data-project-overview="${contract.id}"]`;
+    const selector = `[data-work-card="${contract.id}"]`;
     const overview = page.locator(selector);
     const count = await overview.count();
     const detail = { selector, count };
     result.homepageOverviews.push(detail);
 
     if (count !== 1) {
-      addFailure(result, "homepage-overview-count", "Homepage project overview is not unique.", detail);
+      addFailure(result, "homepage-overview-count", "A case study is not on the homepage exactly once.", detail);
       continue;
     }
 
     const state = await overview.evaluate((element) => {
-      const link = element.querySelector("[data-project-overview-link]");
-      const media = [...element.querySelectorAll("video, img.project-overview__media")].map((node) => {
+      const link = element.querySelector("[data-work-link]");
+      const media = [...element.querySelectorAll("video, .work-card__media img")].map((node) => {
         const rect = node.getBoundingClientRect();
         const isVideo = node instanceof HTMLVideoElement;
         const videoRoot = isVideo ? node.closest("[data-overview-video]") : null;
@@ -1612,6 +1357,7 @@ async function assertHomepageVisualOverviews(result, page, mode, route, viewport
         const buttonStyle = button instanceof HTMLElement ? getComputedStyle(button) : null;
         const declaredWidth = Number.parseInt(node.getAttribute("width") || "", 10) || 0;
         const declaredHeight = Number.parseInt(node.getAttribute("height") || "", 10) || 0;
+        const cropped = getComputedStyle(node).objectFit === "cover";
         const source = isVideo
           ? node.querySelector("source")?.getAttribute("src") || ""
           : node.getAttribute("src") || "";
@@ -1623,7 +1369,7 @@ async function assertHomepageVisualOverviews(result, page, mode, route, viewport
           height: declaredHeight,
           ariaLabel: node.getAttribute("aria-label") || "",
           alt: isVideo ? "" : node.getAttribute("alt") || "",
-          describedBy: node.getAttribute("aria-describedby") || "",
+          cropped,
           renderedAspect: rect.height > 0 ? rect.width / rect.height : 0,
           intrinsicAspect: declaredHeight > 0 ? declaredWidth / declaredHeight : 0,
           ...(isVideo
@@ -1670,10 +1416,10 @@ async function assertHomepageVisualOverviews(result, page, mode, route, viewport
     Object.assign(detail, state);
 
     if (state.href !== contract.href) {
-      addFailure(result, "homepage-overview-link", "Project overview lost its canonical case-study link.", detail);
+      addFailure(result, "homepage-overview-link", "A homepage case study lost its canonical link.", detail);
     }
     if (state.media.length !== contract.media.length) {
-      addFailure(result, "homepage-overview-media", "Project overview has an unexpected number of visual assets.", detail);
+      addFailure(result, "homepage-overview-media", "A homepage case study has an unexpected number of visual assets.", detail);
       continue;
     }
 
@@ -1684,8 +1430,8 @@ async function assertHomepageVisualOverviews(result, page, mode, route, viewport
         media.source !== expected.source ||
         media.width <= 0 ||
         media.height <= 0 ||
-        !media.describedBy ||
-        Math.abs(media.renderedAspect - media.intrinsicAspect) > 0.02;
+        // Cards share one frame, so a picture may lose a little of its edge but is never stretched.
+        Math.abs(media.renderedAspect / media.intrinsicAspect - 1) > (media.cropped ? 0.25 : 0.02);
 
       if (basicInvalid) return true;
       if (media.kind === "image") return !media.alt;
@@ -1732,7 +1478,6 @@ async function collectPrimaryContent(page, selectors) {
       continue;
     }
 
-    // Some required copy intentionally reveals only once it enters the viewport.
     // Evaluate its settled route state, while still checking every ancestor after
     // the reveal has had time to complete.
     await locator.scrollIntoViewIfNeeded();
@@ -1897,39 +1642,34 @@ async function collectReducedMotionState(page) {
   });
 
   return page.evaluate(() => {
-    const durationToMs = (value) => {
-      if (!value) return 0;
-      return value.split(",").reduce((largest, duration) => {
-        const trimmed = duration.trim();
-        const ms = trimmed.endsWith("ms")
-          ? Number.parseFloat(trimmed)
-          : trimmed.endsWith("s")
-            ? Number.parseFloat(trimmed) * 1_000
-            : 0;
-        return Number.isFinite(ms) ? Math.max(largest, ms) : largest;
-      }, 0);
-    };
-    const reveal = [...document.querySelectorAll("[data-reveal]")].map((element) => {
-      const style = getComputedStyle(element);
-      return {
-        tag: element.tagName.toLowerCase(),
-        className: String(element.className || ""),
-        state: element.dataset.revealState || "",
-        hidden: element.hidden,
-        opacity: Number.parseFloat(style.opacity || "1"),
-        visibility: style.visibility,
-        transitionMs: durationToMs(style.transitionDuration),
-        animationMs: durationToMs(style.animationDuration)
-      };
-    });
     const root = document.documentElement;
     const turntable = document.querySelector(".about-turntable");
     const trail = document.querySelector(".dither-trail");
     const aboutHero = document.querySelector(".about-hero--trail");
     const customProperty = (element, property) => (element ? element.style.getPropertyValue(property).trim() : "");
 
+    // Text a visitor should be able to read without waiting. Labs may dim a part that is not selected.
+    const fadedText = [...document.querySelectorAll("main :is(h1, h2, h3, p, figcaption)")]
+      .filter((element) => element instanceof HTMLElement && element.offsetParent && element.textContent?.trim())
+      .filter((element) => {
+        for (let node = element; node && node !== document.body; node = node.parentElement) {
+          if (Number.parseFloat(getComputedStyle(node).opacity) < 0.3) return true;
+        }
+        return false;
+      })
+      .map((element) => element.textContent.trim().slice(0, 80));
+    const runningAnimations = document
+      .getAnimations()
+      .filter((animation) => animation.playState === "running")
+      .filter((animation) => Number(animation.effect?.getComputedTiming().duration) > 1)
+      .map((animation) => ({
+        name: animation.animationName || animation.transitionProperty || "",
+        target: animation.effect?.target?.className?.toString().slice(0, 80) || ""
+      }));
+
     return {
-      reveal,
+      fadedText,
+      runningAnimations,
       parallax: {
         heroExit: customProperty(root, "--hero-exit"),
         homeTurntable: customProperty(turntable, "--about-turntable-parallax"),
@@ -1946,19 +1686,16 @@ function isRestValue(value) {
 }
 
 function assertReducedMotion(result, state) {
-  // A few responsive controls are intentionally visually suppressed on small
-  // screens. The reveal contract is that content reaches its in/rest state;
-  // primary-content assertions separately ensure the readable page is visible.
-  const hiddenReveal = state.reveal.filter((item) => item.state !== "in" || item.hidden || item.opacity < 0.99);
-  if (hiddenReveal.length) {
-    addFailure(result, "reduced-motion-reveals", "Reduced-motion reveal content was not exposed at rest.", hiddenReveal);
+  if (state.fadedText.length) {
+    addFailure(result, "reduced-motion-text", "With reduced motion some text was still hidden or faded.", state.fadedText);
   }
-
-  // The site's reduced-motion stylesheet normalizes transition/animation durations
-  // to 1ms, which is a rest-state equivalent rather than active motion.
-  const activeMotion = state.reveal.filter((item) => item.transitionMs > 1 || item.animationMs > 1);
-  if (activeMotion.length) {
-    addFailure(result, "reduced-motion-duration", "Reduced-motion reveal content retained active motion timing.", activeMotion);
+  if (state.runningAnimations.length) {
+    addFailure(
+      result,
+      "reduced-motion-animations",
+      "With reduced motion something kept animating without being asked to.",
+      state.runningAnimations
+    );
   }
 
   const movingParallax = Object.entries(state.parallax).filter(([, value]) => !isRestValue(value));
@@ -2046,7 +1783,7 @@ async function assertMotionControl(result, page, mode, viewport) {
       state.descriptionId !== "motion-toggle-description" ||
       state.descriptionText !== "Reduced by system setting" ||
       state.pressed !== "false" ||
-      state.stateText !== "REDUCED"
+      state.stateText !== "reduced"
     ) {
       addFailure(result, "motion-control-reduced", "System reduced motion did not take precedence in the control.", state);
     }
@@ -2056,8 +1793,8 @@ async function assertMotionControl(result, page, mode, viewport) {
     state.descriptionId !== "motion-toggle-description" ||
     state.descriptionText !== "Motion is on" ||
     state.pressed !== "true" ||
-    state.noun !== "MOTION" ||
-    state.stateText !== "ON"
+    state.noun !== "Motion" ||
+    state.stateText !== "on"
   ) {
     addFailure(result, "motion-control-active", "The running motion control lacked its explicit active state.", state);
   }
@@ -2079,9 +1816,9 @@ async function assertMotionControl(result, page, mode, viewport) {
       paused.descriptionId !== "motion-toggle-description" ||
       paused.descriptionText !== "Motion is off" ||
       paused.pressed !== "false" ||
-      paused.stateText !== "OFF"
+      paused.stateText !== "off"
     ) {
-      addFailure(result, "motion-control-visitor", "Visitor-paused motion did not expose its OFF state.", paused);
+      addFailure(result, "motion-control-visitor", "Visitor-paused motion did not expose its off state.", paused);
     }
     if (
       paused.transitionProperties.includes("transform") ||
@@ -2098,12 +1835,12 @@ async function assertMotionControl(result, page, mode, viewport) {
       addFailure(
         result,
         "motion-control-mobile-label",
-        "The phone motion control did not retain its visible MOTION label and natural-width target.",
+        "The phone motion control did not retain its visible label and natural-width target.",
         state
       );
     }
   } else if (!state.nounVisible) {
-    addFailure(result, "motion-control-desktop-label", "The desktop motion control hid its MOTION label.", state);
+    addFailure(result, "motion-control-desktop-label", "The desktop motion control hid its label.", state);
   }
 }
 
@@ -2336,8 +2073,11 @@ async function collectResponsiveNavigation(page, includeThemeVariants) {
           navRect &&
             Number.isFinite(innerLeft) &&
             Number.isFinite(innerRight) &&
-            navRect.left >= innerLeft - tolerance &&
-            navRect.right <= innerRight + tolerance
+            // The words line up with the header; their tap areas may reach a little past it.
+            navRect.left >= innerLeft - 12 &&
+            navRect.right <= innerRight + 12 &&
+            navRect.left >= 0 &&
+            navRect.right <= document.documentElement.clientWidth
         )
       },
       logicalOrder: { brandBeforeNav, navBeforeControls },
@@ -2422,7 +2162,7 @@ async function assertContactAvailability(result, page, route) {
 
   const state = await page.evaluate(() => {
     const form = document.querySelector("form[data-contact-form]");
-    const direct = document.querySelector("[data-contact-direct]");
+    const direct = document.querySelector(".contact-hero__copy");
     const editable = [...document.querySelectorAll("main input, main textarea, main select")].map((control) => ({
       tag: control.tagName.toLowerCase(),
       name: control.getAttribute("name") || "",
@@ -2437,7 +2177,7 @@ async function assertContactAvailability(result, page, route) {
 
     return {
       formCount: document.querySelectorAll("form[data-contact-form]").length,
-      directCount: document.querySelectorAll("[data-contact-direct]").length,
+      directCount: document.querySelectorAll(".contact-hero__copy a[href^='mailto:']").length,
       directMailto: mailto instanceof HTMLAnchorElement ? mailto.getAttribute("href") || "" : "",
       directText,
       editable,
@@ -2458,7 +2198,7 @@ async function assertContactAvailability(result, page, route) {
     !/secure sending|not configured|turnstile/i.test(state.directText);
   const configuredValid =
     state.formCount === 1 &&
-    state.directCount === 0 &&
+    state.directCount === 1 &&
     ["name", "email", "message"].every((name) => state.inputNames.includes(name)) &&
     state.submitDisabled === false &&
     state.noscriptCount === 1;
@@ -2466,7 +2206,7 @@ async function assertContactAvailability(result, page, route) {
     addFailure(
       result,
       "contact-availability-branch",
-      "Contact did not expose the expected configured form or the direct-email fallback branch.",
+      "Contact must always show the address, and the form only when it can send.",
       state
     );
   }
@@ -2750,7 +2490,6 @@ async function runCase(browser, mode, route, viewport) {
     await assertSketchbookNoJsFallback(result, page, mode, route);
     await assertInternetFeelsDeadLayout(result, page, route);
     await assertCaseReadingTools(result, page, mode, route, viewport);
-    await assertHomepageTimeline(result, page, mode, route);
     await assertHomepageVisualOverviews(result, page, mode, route, viewport);
     await assertContactAvailability(result, page, route);
     await assertResponsiveNavigation(result, page, mode, route, viewport);

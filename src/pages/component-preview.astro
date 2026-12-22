@@ -1,12 +1,8 @@
 ---
-import CaseContactPrompt from "../components/CaseContactPrompt.astro";
 import DitherImageTrail from "../components/DitherImageTrail.astro";
-import IdentityRotator from "../components/IdentityRotator.astro";
 import AsciiBannerStudio from "../components/AsciiBannerStudio.astro";
 import ObjTurntable from "../components/ObjTurntable.astro";
 import PaveTurntable from "../components/PaveTurntable.astro";
-import ProjectCard from "../components/ProjectCard.astro";
-import ProjectMark from "../components/ProjectMark.astro";
 import SiteAnalytics from "../components/SiteAnalytics.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHead from "../components/SiteHead.astro";
@@ -14,26 +10,16 @@ import SiteNav from "../components/SiteNav.astro";
 import SvgLogoTurntable from "../components/SvgLogoTurntable.astro";
 import SynapseSysTurntable from "../components/SynapseSysTurntable.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
-import { getCaseStudies } from "../lib/content";
 import { imageTrailImages } from "../lib/image-trail";
-import { getFeaturedCaseStudies } from "../lib/public-case-studies";
 import "../styles/global.css";
 
 if (import.meta.env.PROD) {
   return Astro.redirect("/", 302);
 }
 
-const featuredStudies = getFeaturedCaseStudies(getCaseStudies());
-const paveStudy = featuredStudies.find((study) => study.id === "designing-pave") ?? featuredStudies[0];
-const synapseStudy = featuredStudies.find((study) => study.id === "synapse-sys") ?? featuredStudies[1] ?? featuredStudies[0];
-
 const catalogue = [
   ["ascii-banner-studio", "AsciiBannerStudio", "AsciiBannerStudio.astro", "3"],
   ["theme-toggle", "ThemeToggle", "ThemeToggle.astro", "1"],
-  ["identity-rotator", "IdentityRotator", "IdentityRotator.astro", "1"],
-  ["case-contact-prompt", "CaseContactPrompt", "CaseContactPrompt.astro", "2"],
-  ["project-card", "ProjectCard", "ProjectCard.astro", "2"],
-  ["project-mark", "ProjectMark", "ProjectMark.astro", "3"],
   ["obj-turntable", "ObjTurntable", "ObjTurntable.astro", "4"],
   ["pave-turntable", "PaveTurntable", "PaveTurntable.astro", "4"],
   ["svg-logo-turntable", "SvgLogoTurntable", "SvgLogoTurntable.astro", "4"],
@@ -59,9 +45,9 @@ const catalogue = [
 
     <main id="top" class="component-preview-shell">
       <section class="component-preview-hero">
-        <h1>Push the source.<br />Read the fallout.</h1>
+        <h1>Glyph components</h1>
         <p>
-          ASCII material system: every control below drives a production component through pressure, lift, momentum, decay, and recovery. The source stays legible; the material is what moves.
+          The components that draw with cells and glyphs. They belong to Labs, the home portrait and the About photos.
         </p>
 
         <label class="component-preview-width-control">
@@ -160,118 +146,6 @@ const catalogue = [
             <div class="component-preview__stage component-preview__stage--compact">
               <div class="component-preview__stage-inner component-preview__control-fixture">
                 <ThemeToggle />
-              </div>
-            </div>
-          </article>
-
-          <article id="identity-rotator" class="component-preview-entry">
-            <header class="component-preview-entry__header">
-              <div>
-                <p>02 / Language</p>
-                <h2>IdentityRotator</h2>
-              </div>
-              <div class="component-preview-entry__meta">
-                <code>src/components/IdentityRotator.astro</code>
-                <span>Live / Level 1 / bilingual decode</span>
-              </div>
-            </header>
-            <p class="component-preview-entry__intent">
-              The production homepage phrase with all 18 English/Bulgarian identities, dynamic grammar, and the canonical ASCII decode ramp.
-            </p>
-            <div class="component-preview__stage component-preview__stage--identity">
-              <div class="component-preview__stage-inner component-preview__identity-fixture">
-                <h3 class="about-title about-title--carousel">
-                  <IdentityRotator />
-                </h3>
-              </div>
-            </div>
-          </article>
-
-          <article id="case-contact-prompt" class="component-preview-entry">
-            <header class="component-preview-entry__header">
-              <div>
-                <p>03 / Conversion</p>
-                <h2>CaseContactPrompt</h2>
-              </div>
-              <div class="component-preview-entry__meta">
-                <code>src/components/CaseContactPrompt.astro</code>
-                <span>Live / Level 2 / bounded action</span>
-              </div>
-            </header>
-            <p class="component-preview-entry__intent">
-              Hover the primary action to decode its label and stream ASCII material. Click either action for a compact glyph splash.
-            </p>
-            <div class="component-preview__stage">
-              <div class="component-preview__stage-inner">
-                <CaseContactPrompt
-                  caseTitle="Structural dispersal"
-                  title="Want to pull this system apart together?"
-                  body="Thirty focused minutes on motion, implementation, or the awkward bit between the two."
-                />
-              </div>
-            </div>
-          </article>
-
-          {paveStudy && (
-            <article id="project-card" class="component-preview-entry">
-              <header class="component-preview-entry__header">
-                <div>
-                  <p>04 / Work index</p>
-                  <h2>ProjectCard</h2>
-                </div>
-                <div class="component-preview-entry__meta">
-                  <code>src/components/ProjectCard.astro</code>
-                  <span>Live / Level 2 / card field</span>
-                </div>
-              </header>
-              <p class="component-preview-entry__intent">
-                Borderless at rest. Hover continuously lifts ASCII particles from all four card edges; pointer velocity controls density, force, spread, and decay.
-              </p>
-              <div class="component-preview__stage component-preview__stage--card">
-                <div class="component-preview__stage-inner">
-                  <ProjectCard
-                    study={paveStudy}
-                    index={0}
-                    action="Open case study"
-                    href={paveStudy.href}
-                  />
-                </div>
-              </div>
-            </article>
-          )}
-
-          <article id="project-mark" class="component-preview-entry">
-            <header class="component-preview-entry__header">
-              <div>
-                <p>05 / Identity</p>
-                <h2>ProjectMark</h2>
-              </div>
-              <div class="component-preview-entry__meta">
-                <code>src/components/ProjectMark.astro</code>
-                <span>Live / Level 3 / scoped media</span>
-              </div>
-            </header>
-            <p class="component-preview-entry__intent">
-              One production component, several case identities. Shared motion rules should reinforce these differences rather than flatten them.
-            </p>
-            <div class="component-preview__stage">
-              <div class="component-preview__stage-inner component-preview__mark-grid">
-                {paveStudy && (
-                  <div class="component-preview__mark-fixture">
-                    <span>PAVE / video field</span>
-                    <ProjectMark group={paveStudy.group} title={paveStudy.title} image={paveStudy.image} />
-                  </div>
-                )}
-                {synapseStudy && (
-                  <div class="component-preview__mark-fixture">
-                    <span>Synapse / system field</span>
-                    <ProjectMark group={synapseStudy.group} title={synapseStudy.title} image={synapseStudy.image} />
-                  </div>
-                )}
-                <div class="component-preview__mark-fixture">
-                  <span>Personal / ASCII turntable</span>
-                  <ProjectMark group="Personal experiments" title="ASCII systems" />
-                </div>
               </div>
             </div>
           </article>
@@ -453,7 +327,7 @@ const catalogue = [
               </div>
             </header>
             <p class="component-preview-entry__intent">
-              Compact production footer with high-level routes, contextual links, machine-readable access, and back-to-top state.
+              Contact first, then the routes, the machine-readable files and the motion switch.
             </p>
             <div class="component-preview__stage component-preview__stage--flush">
               <div class="component-preview__stage-inner">
@@ -547,8 +421,6 @@ const catalogue = [
 
     import { registerTurntables } from "../scripts/turntable-loader.js";
     import "../scripts/component-preview-ascii.js";
-      import "../scripts/project-card-ascii-dispersal.js";
-      import "../scripts/synapse-card-scramble.js";
 
       registerTurntables(
         "[data-obj-turntable]",

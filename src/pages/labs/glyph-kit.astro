@@ -143,7 +143,7 @@ const typedHints = Object.entries(ROW_NAMES).map(([type, names]) => `${type}: ${
     <SiteNav active="labs" banner />
     <main id="top" class="pc-shell gk-shell section-shell">
       <header class="pc-hero">
-        <div class="pc-kicker"><a href="/labs/" data-scramble><span class="back-link__arrow" aria-hidden="true">←</span> <span data-scramble-visual>All labs</span></a><span>Free · Skill for Claude Code and Codex</span></div>
+        <div class="pc-kicker"><a href="/labs/">Labs</a><span>Free · Skill for Claude Code and Codex</span></div>
         <div class="pc-hero__intro">
           <h1>Glyph kit.</h1>
           <div>
@@ -211,7 +211,7 @@ const typedHints = Object.entries(ROW_NAMES).map(([type, names]) => `${type}: ${
 
       <section id="cheap" class="pc-section" aria-labelledby="cheap-title">
         <header class="pc-section__heading"><p class="pc-kicker">02 Cost</p><h2 id="cheap-title">Less to make. Less to send.</h2></header>
-        <div class="gk-stats" data-reveal-group>
+        <div class="gk-stats">
           <article class="gk-stat"><p class="pc-label">To draw a figure</p><strong><span data-count-up={stats.us}>{stats.us}</span> μs</strong><p>Median, no browser.</p></article>
           <article class="gk-stat"><p class="pc-label">As text</p><strong><span data-count-up={String(stats.text)}>{stats.text}</span> bytes</strong><p>{stats.ratio}× smaller than an image.</p></article>
           <article class="gk-stat"><p class="pc-label">As an image, for a model</p><strong><span data-count-up={String(stats.tokens)}>{stats.tokens}</span> tokens</strong><p>Median.</p></article>
@@ -256,7 +256,7 @@ const typedHints = Object.entries(ROW_NAMES).map(([type, names]) => `${type}: ${
 
       <section id="areas" class="pc-section" aria-labelledby="areas-title">
         <header class="pc-section__heading"><p class="pc-kicker">04 Coverage</p><h2 id="areas-title">{kindCount} types. {areas.length} areas.</h2></header>
-        <div class="gk-areas" data-reveal-group>
+        <div class="gk-areas">
           {areas.map((area) => (
             <article class="gk-area">
               <h3>{area.label}</h3>
@@ -312,7 +312,7 @@ const typedHints = Object.entries(ROW_NAMES).map(([type, names]) => `${type}: ${
           </div>
           <figcaption><span>Note 2, "Save is disabled until something changes", becomes behaviour in the prototype.</span></figcaption>
         </figure>
-        <div class="gk-outputs" data-reveal-group>
+        <div class="gk-outputs">
           <a class="gk-output" href={`${base}/motion-audit.pdf`}>
             <img src="/labs/glyph-kit-previews/report-page-1.webp" alt="" width="909" height="1286" loading="lazy" decoding="async" />
             <span><strong>A report</strong> Cover, summary, numbered findings, figures. Six pages as a PDF.</span>
@@ -343,6 +343,6 @@ const typedHints = Object.entries(ROW_NAMES).map(([type, names]) => `${type}: ${
       </aside>
     </main>
     <SiteFooter /><SiteAnalytics />
-    <script>import "../../scripts/motion/index.js"; import "../../scripts/glyph-kit.js"; import "../../scripts/glyph-kit-live.js"; import "../../scripts/glyph-kit-try.js"; import "../../scripts/glyph-kit-say.js";</script>
+    <script>import "../../scripts/motion/labs.js"; import "../../scripts/glyph-kit.js"; import "../../scripts/glyph-kit-live.js"; import "../../scripts/glyph-kit-try.js"; import "../../scripts/glyph-kit-say.js";</script>
   </body>
 </html>

@@ -1,18 +1,20 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 
 const files = [
-  "src/components/HomepageTimeline.astro",
-  "src/components/BreathingGridsProcess.astro",
-  "case-studies/pages/pave-breathing-grids.mdx",
+  "src/components/WorkCard.astro",
+  "src/components/PaveLoadingProcess.astro",
+  "src/components/BreathingGrid.astro",
+  "src/pages/labs/breathing-grids.astro",
+  "src/lib/home-work.ts",
+  "src/assets/portrait.txt",
+  "scripts/audit-loops.mjs",
+  ".claude/skills/site-loops/SKILL.md",
   "package.json",
   "astro.config.mjs",
   "vercel.json",
   "src/components/ProjectCard.astro",
-  "src/components/ProjectOverview.astro",
   "src/components/OverviewVideo.astro",
-  "src/components/ProjectMark.astro",
   "src/components/DitherImageTrail.astro",
-  "src/components/CaseContactPrompt.astro",
   "src/components/SiteFooter.astro",
   "src/components/CaseStudyPage.astro",
   "src/components/SiteHead.astro",
@@ -48,22 +50,18 @@ const files = [
   "src/pages/case-studies/index.astro",
   "src/pages/case-studies/[slug].astro",
   "src/lib/content.ts",
-  "src/lib/homepage-overviews.ts",
   "src/lib/substack.ts",
   "src/lib/public-case-studies.ts",
   "src/styles/global.css",
   "src/scripts/motion/index.js",
-  "src/scripts/motion/reveal.js",
-  "src/scripts/motion/scramble.js",
+  "src/scripts/motion/labs.js",
   "src/scripts/motion/scroll-fx.js",
-  "src/scripts/motion/count-up.js",
   "src/scripts/overview-video.js",
   "src/scripts/dither-image-trail.js",
   "src/scripts/turntable-loader.js",
   "src/scripts/pave-symbol-turntable.js",
   "src/scripts/obj-turntable.js",
   "src/scripts/sasi-logo-turntable.js",
-  "src/scripts/synapse-card-scramble.js",
   "src/scripts/rhizome-field.js",
   "src/scripts/web-cemetery.js",
   "src/sketches/shaders/web-cemetery.js",
@@ -84,6 +82,8 @@ const files = [
   "public/models/cemetery/LICENSE.txt",
   "case-studies/_template.mdx",
   "case-studies/pages/designing-pave.mdx",
+  "case-studies/pages/pave-new-look.mdx",
+  "case-studies/pages/pave-loading-animation.mdx",
   "case-studies/pages/designing-synapse-sys.mdx",
   "case-studies/pages/synapse-sys.mdx",
   "case-studies/pages/building-pave-environment.mdx",
@@ -138,49 +138,12 @@ const cemeteryRuntimeFiles = [
 
 const expectedRoutes = [
   "designing-pave",
+  "pave-new-look",
+  "pave-loading-animation",
   "designing-synapse-sys",
   "pipelines",
   "connection-central",
   "synapse-sys"
-];
-
-const homepageOverviewMedia = [
-  "pave-portfolio-loop.mp4",
-  "pave-plan-mode-loop.mp4",
-  "pave-direct-edit-loop.mp4",
-  "pipelines-oauth-connect-anatomy.webp",
-  "pipelines-code-mode.webp",
-  "cc-v2-ia-flow.webp",
-  "cc-resources-detail-two-pane.webp",
-  "cc-pipelines-list.webp",
-  "synapse-earlier-canvas.mp4",
-  "synapse-earlier-toolbar.mp4",
-  "synapse-edge-operations.jpg"
-];
-
-const homepageLoopFiles = [
-  "public/case-studies/media/pave-portfolio-loop.mp4",
-  "public/case-studies/media/homepage-loops/pave-plan-mode-loop.mp4",
-  "public/case-studies/media/homepage-loops/pave-direct-edit-loop.mp4",
-  "public/case-studies/media/homepage-loops/synapse-earlier-canvas.mp4",
-  "public/case-studies/media/homepage-loops/synapse-earlier-toolbar.mp4"
-];
-
-const homepagePosterFiles = [
-  "public/case-studies/media/homepage-posters/pave-overview.jpg",
-  "public/case-studies/media/homepage-posters/pave-plan-mode-loop.jpg",
-  "public/case-studies/media/homepage-posters/pave-direct-edit-loop.jpg",
-  "public/case-studies/media/homepage-posters/synapse-canvas.jpg",
-  "public/case-studies/media/homepage-posters/synapse-toolbar.jpg",
-  "public/case-studies/media/homepage-posters/synapse-edge-operations.jpg"
-];
-
-const homepageStaticEvidenceFiles = [
-  "public/case-studies/quickbase/pipelines-oauth-connect-anatomy.webp",
-  "public/case-studies/quickbase/pipelines-code-mode.webp",
-  "public/case-studies/quickbase/cc-v2-ia-flow.webp",
-  "public/case-studies/quickbase/cc-resources-detail-two-pane.webp",
-  "public/case-studies/quickbase/cc-pipelines-list.webp"
 ];
 
 const portfolioEvidenceFiles = [
@@ -190,18 +153,18 @@ const portfolioEvidenceFiles = [
   "public/case-studies/quickbase/pipelines-ai-monthly-accounts.svg"
 ];
 
-const decorativeEyebrowSources = [
-  ["src/pages/notes/index.astro", "AT.NOTES"],
-  ["src/pages/labs/index.astro", "AT.LABS"],
-  ["src/pages/cv.astro", "AT.CV"],
-  ["src/pages/image-trail.astro", "section-kicker"],
-  ["src/pages/component-preview.astro", "section-kicker"],
-  ["src/pages/shader-explainer.astro", "section-kicker"],
-  ["src/components/ProjectOverview.astro", "Selected work /"],
-  ["src/components/SiteFooter.astro", "30 focused minutes"]
-];
-
-const hasDecorativeEyebrow = decorativeEyebrowSources.some(([file, text]) => has(file, text));
+// Labels that decorate a heading instead of saying something.
+const decorativeEyebrow = /AT\.[A-Z]+|section-kicker|Selected work \/|30 focused minutes/;
+const hasDecorativeEyebrow = [
+  "src/pages/index.astro",
+  "src/pages/notes/index.astro",
+  "src/pages/labs/index.astro",
+  "src/pages/cv.astro",
+  "src/pages/image-trail.astro",
+  "src/pages/component-preview.astro",
+  "src/pages/shader-explainer.astro",
+  "src/components/SiteFooter.astro"
+].some((file) => decorativeEyebrow.test(source[file]));
 
 const staticWalkthroughPreviewContract =
   !/<a\b[^>]*data-case-walkthrough-open[^>]*>[\s\S]*?<video\b[^>]*(?:\bautoplay\b|\bloop\b)/.test(
@@ -220,25 +183,48 @@ const caseReadingToolsContract =
   !has("src/pages/case-studies/[slug].astro", 'window.addEventListener("scroll", () =>') &&
   staticWalkthroughPreviewContract;
 
+// Everything after this marker is what a visitor sees outside Labs.
+const siteStyles = source["src/styles/global.css"].split("SITE ─")[1] || "";
+const siteTemplates = [
+  "src/pages/index.astro",
+  "src/pages/about.astro",
+  "src/pages/contact.astro",
+  "src/pages/cv.astro",
+  "src/pages/notes/index.astro",
+  "src/pages/notes/[slug].astro",
+  "src/pages/case-studies/[slug].astro",
+  "src/components/WorkCard.astro",
+  "src/components/SiteFooter.astro",
+  "src/lib/content.ts"
+];
+
 const restrainedMotionContract =
-  !has("src/scripts/motion/reveal.js", ".case-study-body") &&
-  !has("src/scripts/motion/reveal.js", ".note-body") &&
-  !/class=["']notes-list__item["'][^>]*data-reveal|data-reveal[^>]*class=["']notes-list__item["']/.test(
-    source["src/pages/notes/index.astro"]
-  ) &&
+  siteStyles.length > 0 &&
+  // Nothing waits for a scroll, counts up or scrambles into place.
+  !siteTemplates.some((file) => /data-(?:reveal|scramble|count-up)/.test(source[file])) &&
+  !has("src/styles/global.css", "data-reveal") &&
+  !/@keyframes|animation\s*:/.test(siteStyles) &&
+  // A hover changes colour or an underline. It never moves, scales, blurs or casts a shadow.
+  !/:hover[^{]*\{[^}]*(?:transform|scale|translate|box-shadow|filter|clip-path)\s*:/.test(siteStyles) &&
   !/transition\s*:[^;]*max-width|transition-property\s*:[^;]*max-width/.test(source["src/styles/global.css"]) &&
   !/addEventListener\(\s*["']scroll["']/.test(source["src/scripts/dither-image-trail.js"]) &&
-  !source["src/scripts/dither-image-trail.js"].includes("AMBIENT_TRAIL") &&
-  !source["src/scripts/dither-image-trail.js"].includes("--trail-parallax-y") &&
-  !source["src/scripts/dither-image-trail.js"].includes("--about-hero-parallax-y");
+  !source["src/scripts/dither-image-trail.js"].includes("AMBIENT_TRAIL");
 
-const homepageVisualOverviewsAreOpen =
-  has("src/components/ProjectOverview.astro", "data-project-overview-link") &&
-  has("src/components/ProjectOverview.astro", "href={study.href}") &&
-  has("src/components/ProjectOverview.astro", "Background") &&
-  has("src/components/ProjectOverview.astro", "Problem") &&
-  has("src/components/ProjectOverview.astro", "Impact") &&
-  has("src/components/ProjectOverview.astro", 'media.kind === "video"') &&
+const homeWorkIds = [...source["src/lib/home-work.ts"].matchAll(/id: "([^"]+)"/g)].map((match) => match[1]);
+const homeWorkFiles = [...source["src/lib/home-work.ts"].matchAll(/"(\/case-studies\/[^"]+\.(?:webp|jpg|png|mp4))"/g)].map(
+  (match) => `public${match[1]}`
+);
+
+const homeListsCaseStudies =
+  homeWorkIds.join() === "designing-pave,pave-new-look,pave-loading-animation,pipelines,connection-central,synapse-sys" &&
+  homeWorkIds.every((id) => has("src/lib/public-case-studies.ts", `"${id}"`)) &&
+  has("src/pages/index.astro", "getHomeWork(getCaseStudies())") &&
+  has("src/pages/index.astro", 'id="work"') &&
+  has("src/components/WorkCard.astro", "study.href") &&
+  homeWorkFiles.length > 0 &&
+  homeWorkFiles.every(exists);
+
+const overviewVideoIsPausable =
   has("src/components/OverviewVideo.astro", "controls") &&
   has("src/components/OverviewVideo.astro", "muted") &&
   has("src/components/OverviewVideo.astro", "loop") &&
@@ -246,7 +232,6 @@ const homepageVisualOverviewsAreOpen =
   has("src/components/OverviewVideo.astro", 'preload="none"') &&
   has("src/components/OverviewVideo.astro", "data-overview-video-toggle") &&
   has("src/components/OverviewVideo.astro", "data-play-label") &&
-  has("src/components/OverviewVideo.astro", "aria-describedby={captionId}") &&
   has("src/scripts/overview-video.js", "IntersectionObserver") &&
   has("src/scripts/overview-video.js", "visibilitychange") &&
   has("src/scripts/overview-video.js", "pagehide") &&
@@ -278,12 +263,13 @@ const caseDetailSourceIsPreservedBehindRedirect =
   has("src/pages/case-studies/[slug].astro", "case-walkthrough") &&
   has("src/pages/case-studies/[slug].astro", "href={study.walkthroughVideo}") &&
   has("src/pages/case-studies/[slug].astro", "event.preventDefault();") &&
-  has("src/pages/case-studies/[slug].astro", "case-progress") &&
+  has("src/components/SiteNav.astro", "case-progress") &&
   !has("src/pages/case-studies/[slug].astro", "case-gate");
 
 const vercelPreservesPublishedCaseRoutes =
   !has("vercel.json", '"source": "/case-studies/designing-synapse-sys/"') &&
-  has("case-studies/pages/designing-synapse-sys.mdx", "Designing SynapseSys") &&
+  has("vercel.json", '"source": "/case-studies/pave-breathing-grids/"') &&
+  has("vercel.json", '"destination": "/labs/breathing-grids/"') &&
   has("vercel.json", '"destination": "/case-studies/designing-pave/"') &&
   has("vercel.json", '"destination": "/case-studies/pipelines/"');
 
@@ -324,6 +310,7 @@ const sharedNavShells = [
 ];
 
 const checks = [
+  ["Every file these checks read exists", files.every(exists)],
   ["Astro dependency exists", has("package.json", '"astro"')],
   ["Astro config exists", has("astro.config.mjs", "defineConfig")],
   [
@@ -361,14 +348,10 @@ const checks = [
   ],
   [
     "Navigation stays visible while scrolling",
-    has("src/styles/global.css", "position: sticky") &&
+    /\.site-nav \{\s*position: sticky;/.test(siteStyles) &&
       has("src/styles/global.css", "z-index: var(--z-nav)") &&
       has("src/components/SiteHead.astro", "viewport-fit=cover") &&
-      has("src/styles/global.css", "max-width: 100svw") &&
       has("src/styles/global.css", "env(safe-area-inset-top)") &&
-      has("src/styles/global.css", ".site-nav::before") &&
-      has("src/styles/global.css", "height: 100svh") &&
-      !has("src/styles/global.css", "body.is-nav-scrolling .site-nav") &&
       !has("public/page-transitions.js", "hideNavWhileScrolling") &&
       !has("public/page-transitions.js", '"is-nav-scrolling"')
   ],
@@ -382,8 +365,7 @@ const checks = [
       has("src/components/SiteFooter.astro", 'document.querySelectorAll<HTMLElement>("[data-booking-modal-open]")') &&
       has("src/pages/contact.astro", 'id="book-a-call"') &&
       has("src/pages/contact.astro", "href={bookingPageUrl}") &&
-      has("src/components/CaseContactPrompt.astro", "href={bookingPageUrl}") &&
-      ["src/pages/contact.astro", "src/components/CaseContactPrompt.astro"].every((file) =>
+      ["src/pages/contact.astro", "src/components/SiteFooter.astro"].every((file) =>
         has(file, "PUBLIC_CAL_BOOKING_URL") &&
         has(file, "PUBLIC_BOOKING_URL") &&
         has(file, "defaultBookingUrl") &&
@@ -394,21 +376,15 @@ const checks = [
   ],
   [
     "Dark case-study components use readable semantic surfaces",
-      has("src/styles/global.css", 'html[data-theme="dark"]') &&
-      has("src/styles/global.css", "--surface-raised") &&
-      has("src/styles/global.css", "--card-surface") &&
-      has("src/styles/global.css", "--card-media-filter") &&
-      has("src/styles/global.css", "--ascii-stage-background") &&
-      has("src/styles/global.css", "--ascii-stage-blend") &&
-      has("src/styles/global.css", ".about-turntable__ascii") &&
+    has("src/styles/global.css", 'html[data-theme="dark"]') &&
+      ["--surface-raised", "--card-surface", "--card-media-surface", "--text-soft"].every((token) =>
+        has("src/styles/global.css", token)
+      ) &&
       has("src/styles/global.css", "var(--turntable-ascii)") &&
-      has("src/styles/global.css", "--case-hero-turntable-opacity") &&
       has("public/ascii-shader.js", 'const ASCII_RAMP = " .:+*#%@"') &&
-      has("src/styles/global.css", "--text-caption") &&
-      has("src/styles/global.css", ".case-toc") &&
-      has("src/styles/global.css", ".case-video-copy") &&
-      has("src/styles/global.css", ".case-stat p") &&
-      has("src/styles/global.css", ".case-study-body .case-bluf-note")
+      [".case-toc", ".case-figure-head", ".case-stat p"].every((selector) => has("src/styles/global.css", selector)) &&
+      // Site styles take colour from tokens, so both themes follow.
+      !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(siteStyles)
   ],
   [
     "3D turntables expose one accessible image and theme-aware controls",
@@ -427,38 +403,21 @@ const checks = [
       )
   ],
   [
-    "Homepage project overviews retain direct case-study links",
-    homepageVisualOverviewsAreOpen
+    "Home lists Pave first, then the other public case studies",
+    homeListsCaseStudies
   ],
   [
-    "Home selected work presents four public product case studies with accessible media",
-    has("src/pages/index.astro", "ProjectOverview") &&
-      has("src/pages/index.astro", "getHomepageOverviews(getCaseStudies())") &&
+    "Home media can be paused and stays within its budget",
+    overviewVideoIsPausable &&
       has("src/pages/index.astro", "initializeOverviewVideos()") &&
-      has("src/lib/homepage-overviews.ts", "featuredCaseStudyIds") &&
-      has(
-        "src/lib/public-case-studies.ts",
-        '"designing-pave",\n  "designing-synapse-sys",\n  "pipelines",\n  "connection-central"'
-      ) &&
-      has("src/pages/index.astro", "Four selected case studies.") &&
-      homepageOverviewMedia.every((media) => has("src/lib/homepage-overviews.ts", media)) &&
-      homepageStaticEvidenceFiles.every(exists) &&
-      !has("src/lib/homepage-overviews.ts", "synapse-current-canvas.mp4") &&
-      !has("src/lib/homepage-overviews.ts", "synapse-current-inspector.jpg") &&
-      !has("src/lib/homepage-overviews.ts", "synapse-current-relationships.jpg") &&
-      !has("src/lib/homepage-overviews.ts", "Current local demo") &&
-      homepagePosterFiles.every(exists) &&
-      !has("src/pages/index.astro", "View all selected work") &&
-      !has("src/pages/index.astro", "work-footer") &&
+      homeWorkFiles.every((file) => size(file) <= (file.endsWith(".mp4") ? 2_500_000 : 400_000)) &&
       !has("src/pages/index.astro", "<details")
   ],
   [
-    "Homepage turntable avoids the static ASCII fallback",
-    !has("src/pages/index.astro", "aboutTurntableFallback") &&
-      !has("src/pages/index.astro", "staticAscii=") &&
-      has("src/pages/index.astro", 'objSrc="/models/me.glb"') &&
-      has("src/styles/global.css", ".about-hero-copy") &&
-      has("src/styles/global.css", "opacity: 1")
+    "The home portrait is there without WebGL or JavaScript",
+    has("src/pages/index.astro", 'objSrc="/models/me.glb"') &&
+      has("src/pages/index.astro", "staticAscii={portraitAscii}") &&
+      source["src/assets/portrait.txt"].split("\n").length >= 54
   ],
   ["Selected work index anchors home", caseIndexAnchorsHome],
 
@@ -467,17 +426,12 @@ const checks = [
   ["Vercel preserves published case-study URLs", vercelPreservesPublishedCaseRoutes],
   [
     "Case-study preview media remains routable",
-    has("src/components/ProjectMark.astro", 'data-src="/case-studies/media/synapse-sys-card-turntable-card.mp4"') &&
-      exists("public/case-studies/media/synapse-sys-card-turntable-card.mp4") &&
+    exists("public/case-studies/media/synapse-product-preview.mp4") &&
       !has("vercel.json", '"source": "/case-studies/media/')
   ],
   [
-    "Homepage posters and walkthrough media stay within performance budgets",
-    homepageLoopFiles.every((file) => size(file) <= 2_500_000) &&
-      size("public/case-studies/media/synapse-sys-card-turntable-card.mp4") <= 500_000 &&
-      size("public/case-studies/media/synapse-product-preview-avatar.mp4") <= 800_000 &&
-      homepagePosterFiles.every((file) => size(file) <= 200_000) &&
-      has("src/pages/case-studies/[slug].astro", "synapse-product-preview-avatar.mp4")
+    "The walkthrough opens on request and never autoplays",
+    has("src/components/CaseStudyPage.astro", "href={study.walkthroughVideo}") && staticWalkthroughPreviewContract
   ],
   [
     "Image trail uses complete responsive render sources",
@@ -508,12 +462,12 @@ const checks = [
       has("src/pages/about.astro", '<SiteNav active="about"') &&
       has("src/pages/contact.astro", '<SiteNav active="contact"') &&
       has("src/pages/case-studies/[slug].astro", '<SiteNav active="work" variant="case"') &&
-      has("src/styles/global.css", "grid-template-columns: repeat(5, minmax(0, 1fr))")
+      has("src/components/SiteNav.astro", 'aria-current={active === link.section ? "page" : undefined}')
   ],
   [
     "Accessible names include their visible navigation labels",
-    has("src/components/SiteNav.astro", 'aria-label="AT — Alexander Traykov home"') &&
-      has("src/components/SiteFooter.astro", 'aria-label="Back to top"')
+    has("src/components/SiteNav.astro", 'aria-label="Alexander Traykov, home"') &&
+      has("src/components/SiteNav.astro", '<span class="brand__name">Alexander Traykov</span>')
   ],
   [
     "Shared logo is preloaded and the image trail has valid labelled semantics",
@@ -527,7 +481,7 @@ const checks = [
       has("src/lib/content.ts", "getAdjacentCaseStudies") &&
       expectedRoutes.every((route) => has("src/lib/public-case-studies.ts", `"${route}"`)) &&
       expectedRoutes.every((route) => has("scripts/browser-manifest.mjs", `name: "${route}"`)) &&
-      expectedRoutes.every((route) => has("scripts/browser-contract.mjs", `"${route}"`))
+      homeWorkIds.every((route) => has("scripts/browser-contract.mjs", `{ id: "${route}"`))
   ],
   [
     "Markdown renderer keeps visual evidence readable",
@@ -544,40 +498,31 @@ const checks = [
     })
   ],
   [
-    "IA styles remain available for future unlock",
-    has("src/styles/global.css", ".work-directory") &&
-      has("src/styles/global.css", ".case-sibling-nav") &&
+    "A case study always leads somewhere: back to the work, and on to the next one",
+    has("src/styles/global.css", ".case-sibling-nav") &&
       has("src/styles/global.css", ".case-breadcrumb") &&
-      has("src/styles/global.css", ".case-preview-placeholder")
+      has("src/components/CaseStudyPage.astro", "case-sibling-nav") &&
+      has("src/components/CaseStudyPage.astro", "case-breadcrumb")
   ],
   [
-    "Footer is four quiet columns and a base row with fixed public links (round 3)",
-    has("src/components/SiteFooter.astro", "siteLinks") &&
-      ["Work", "Notes", "Labs", "About", "RSS", "For machines"].every((label) =>
-        has("src/components/SiteFooter.astro", `label: "${label}"`)
-      ) &&
-      has("src/components/SiteFooter.astro", 'href="/contact/"') &&
-      has("src/components/SiteFooter.astro", 'href="/cv/"') &&
+    "The footer keeps contact, the public links and the motion setting",
+    ["Work", "About", "Notes", "Labs", "CV", "LinkedIn", "RSS", "For machines"].every((label) =>
+      has("src/components/SiteFooter.astro", `label: "${label}"`)
+    ) &&
+      has("src/components/SiteFooter.astro", 'href="mailto:hi@traykov.cc"') &&
       has("src/components/SiteFooter.astro", 'href: "/llms.txt"') &&
       has("src/components/SiteFooter.astro", "omitBookingEmbed = false") &&
       has("src/components/SiteFooter.astro", "!omitBookingEmbed && bookingEmbedUrl") &&
-      has("src/components/SiteFooter.astro", "Back to top") &&
       has("src/components/SiteFooter.astro", "data-footer-booking-modal") &&
       has("src/components/SiteFooter.astro", "data-booking-modal-open") &&
-      has("src/components/SiteFooter.astro", "<MotionToggle") &&
-      has("src/components/SiteFooter.astro", "data-theme-toggle") &&
-      has("src/styles/global.css", ".site-footer__columns") &&
-      has("src/styles/global.css", "grid-template-columns: repeat(4, minmax(0, 1fr))") &&
-      !has("src/components/SiteFooter.astro", 'label: "Banner studio"') &&
-      !has("src/components/SiteFooter.astro", 'label: "Turntable editor"')
+      has("src/components/SiteFooter.astro", "<MotionToggle")
   ],
 
   [
     "Homepage and Notes keep direct hierarchy without archive clutter",
-    has("src/pages/index.astro", 'title="Product Designer — Alexander Traykov"') &&
-      has("src/pages/index.astro", "Product designer") &&
+    has("src/pages/index.astro", 'title="Alexander Traykov, AI product designer"') &&
+      has("src/pages/index.astro", "a product designer") &&
       has("src/pages/index.astro", "Alexander Traykov") &&
-      !has("src/pages/index.astro", "IdentityRotator") &&
       has("src/pages/index.astro", 'objSrc="/models/me.glb"') &&
       !has("src/pages/notes/index.astro", "publishedCount") &&
       !has("src/pages/notes/index.astro", "archiveCount") &&
@@ -587,7 +532,6 @@ const checks = [
       !has("src/pages/notes/index.astro", "notes-rss-banner") &&
       !has("src/pages/notes/index.astro", 'section-kicker">Writing') &&
       has("src/pages/notes/index.astro", "data-notes-query") &&
-      !has("src/pages/notes/index.astro", 'data-reveal="rise" data-reveal-delay') &&
       !has("src/pages/notes/index.astro", '"SYNCED"') &&
       !has("src/pages/notes/index.astro", '"ARCHIVE"')
   ],
@@ -595,8 +539,7 @@ const checks = [
     "Case reading tools retain semantic anchors and section-aware behavior",
     has("src/pages/case-studies/[slug].astro", "href={study.walkthroughVideo}") &&
       has("src/pages/case-studies/[slug].astro", "event.preventDefault();") &&
-      has("src/styles/global.css", "grid-template-areas: \"body tools\"") &&
-      has("src/styles/global.css", "\"tools\"\n      \"body\"") &&
+      /\.case-reading-tools \{\s*position: sticky;/.test(siteStyles) &&
       caseReadingToolsContract
   ],
   [
@@ -623,11 +566,11 @@ const checks = [
   ],
   [
     "Directory records use a nested heading hierarchy",
-    has("src/pages/cv.astro", "<h2>{item.company} - {item.role}</h2>") &&
-      !has("src/pages/cv.astro", "<h3>{item.company} - {item.role}</h3>") &&
-      has("src/pages/notes/index.astro", "<h1 id=\"notes-title\">All notes</h1>") &&
+    has("src/pages/cv.astro", "<h2>") &&
+      !has("src/pages/cv.astro", "<h3>") &&
+      has("src/pages/notes/index.astro", "<h1 id=\"notes-title\">Notes</h1>") &&
       has("src/pages/notes/index.astro", "<h3>{note.title}</h3>") &&
-      has("src/styles/global.css", ".experience-item h2") &&
+      has("src/styles/global.css", ".experience-item") &&
       has("src/styles/global.css", ".notes-list__item h3")
   ],
   [
@@ -665,10 +608,10 @@ const checks = [
       has("src/components/SiteHead.astro", 'name="author" content="Alexander Traykov"') &&
       has("src/components/SiteHead.astro", 'property="og:locale" content="en_US"') &&
       has("src/components/SiteHead.astro", 'property="og:url" content={canonicalUrl}') &&
-      has("src/pages/about.astro", "AI Product Designer & UX Lead") &&
-      has("src/pages/contact.astro", "AI Product Designer & UX Lead") &&
-      has("src/pages/cv.astro", "AI Product Designer & UX Lead") &&
-      has("src/pages/case-studies/[slug].astro", "Product Design Case Study") &&
+      has("src/pages/about.astro", "AI product designer and UX lead") &&
+      has("src/pages/contact.astro", "AI product designer") &&
+      has("src/pages/cv.astro", "AI product designer and UX lead") &&
+      has("src/pages/case-studies/[slug].astro", "product design case study by Alexander Traykov") &&
       has("src/pages/playground.astro", 'path="/playground/"')
   ],
   [
@@ -706,23 +649,23 @@ const checks = [
       has("public/llms.txt", "Rhizome Field")
   ],
   [
-    "Six public case-study source files exist",
+    "Every public case-study source file exists",
     has("case-studies/pages/designing-pave.mdx", "Designing Pave") &&
-      has("case-studies/pages/pave-breathing-grids.mdx", "Breathing grids for Pave") &&
-      has("case-studies/pages/designing-synapse-sys.mdx", "Designing SynapseSys") &&
+      has("case-studies/pages/pave-new-look.mdx", "Pave's new look") &&
+      has("case-studies/pages/pave-loading-animation.mdx", "Pave loading system") &&
+      has("case-studies/pages/designing-synapse-sys.mdx", "Designing Synapse-Sys") &&
       has("case-studies/quickbase/pipelines.mdx", "Pipelines") &&
       has("case-studies/quickbase/connection-central.mdx", "Connection Central") &&
       has("case-studies/pages/synapse-sys.mdx", "Synapse-Sys") &&
       portfolioEvidenceFiles.every(exists)
   ],
   [
-    "Breathing-grid mini-study stays linked to Pave while Pave loading remains available",
-    has("src/components/HomepageTimeline.astro", "BreathingGrid") &&
-      has("src/components/HomepageTimeline.astro", 'href="/case-studies/pave-breathing-grids/"') &&
-      has("src/components/BreathingGridsProcess.astro", 'initialVariant="film"') &&
-      has("src/lib/public-case-studies.ts", '"pave-breathing-grids": "designing-pave"') &&
-      has("src/lib/public-case-studies.ts", '"pave-loading-animation": "designing-pave"') &&
-      has("src/pages/case-studies/[slug].astro", "usePaveBreathingGridsProcess") &&
+    "Breathing grids live in Labs and Pave loading stays a case study",
+    has("src/pages/labs/index.astro", 'id: "breathing-grids"') &&
+      has("src/pages/labs/breathing-grids.astro", "<BreathingGrid") &&
+      has("src/pages/labs/breathing-grids.astro", 'href="/case-studies/pave-new-look/"') &&
+      has("src/pages/sitemap.xml.ts", '"/labs/breathing-grids/"') &&
+      !has("src/lib/public-case-studies.ts", "breathing-grids") &&
       has("src/pages/case-studies/[slug].astro", "usePaveLoadingProcess")
   ],
   [
@@ -754,10 +697,11 @@ const checks = [
       has("src/styles/global.css", "prefers-reduced-motion")
   ],
   [
-    "Labs index lists the four public tools with real screens (round 3)",
-    ["playground", "svg-ascii-studio", "ascii-banner", "presenting-in-code"].every(
+    "Labs index lists its public experiments with real screens",
+    ["breathing-grids", "glyph-kit", "playground", "svg-ascii-studio", "ascii-banner", "presenting-in-code"].every(
       (id) =>
         has("src/pages/labs/index.astro", `id: "${id}"`) &&
+        has("scripts/capture-labs-screens.mjs", `id: "${id}"`) &&
         exists(`public/labs/screens/${id}.webp`) &&
         size(`public/labs/screens/${id}.webp`) <= 40_000
     ) &&
@@ -821,10 +765,12 @@ const checks = [
       has("src/styles/global.css", "--stagger-1")
   ],
   [
-    "Motion runtime is wired",
-    exists("src/scripts/motion/reveal.js") &&
-      has("src/components/SiteFooter.astro", "scripts/motion/index.js") &&
-      has("src/styles/global.css", "data-reveal")
+    "The site runtime stays small and Labs loads its own",
+    has("src/components/SiteFooter.astro", "scripts/motion/index.js") &&
+      !has("src/scripts/motion/index.js", "cell-range") &&
+      ["src/pages/playground.astro", "src/pages/svg-ascii-studio.astro", "src/pages/labs/ascii-banner.astro"].every((route) =>
+        has(route, "motion/labs.js")
+      )
   ],
   [
     "Case markdown fences are extended",

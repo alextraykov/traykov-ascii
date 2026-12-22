@@ -1,5 +1,5 @@
 // Captures one real screen per Labs tool for the Labs index cards.
-// Usage: npm run build && node scripts/capture-labs-screens.mjs
+// Usage: npm run build && node scripts/capture-labs-screens.mjs [id ...]
 // Writes public/labs/screens/<id>.webp at 960×720 (4:3), each at most 40 KB: the whole tool screen.
 //
 // The pages are served straight from dist/ through request interception, and every
@@ -43,6 +43,12 @@ function playgroundFrame() {
 const VIEW = { width: 1280, height: 1024 };
 const CLIP = { x: 0, y: 64, width: 1280, height: 960 };
 const SHOTS = [
+  {
+    id: "breathing-grids",
+    route: "/labs/breathing-grids/",
+    scrollTo: "#breathing-grid",
+    setup: (page) => page.waitForTimeout(3000)
+  },
   {
     id: "playground",
     route: "/playground/",
@@ -129,7 +135,8 @@ const encoder = await context.newPage();
 await encoder.goto("http://labs.local/");
 let failed = false;
 
-for (const shot of SHOTS) {
+const only = process.argv.slice(2);
+for (const shot of SHOTS.filter(({ id }) => !only.length || only.includes(id))) {
   try {
     await page.goto(`http://labs.local${shot.route}`, { waitUntil: "load", timeout: 45_000 });
     await page.waitForTimeout(2500);

@@ -153,6 +153,8 @@ function pausePlayers() {
 function getHeaderClearance() {
   const header = document.querySelector(".site-nav");
   if (!(header instanceof HTMLElement)) return 0;
+  // On phones the navigation scrolls away with the page and covers nothing.
+  if (!["sticky", "fixed"].includes(getComputedStyle(header).position)) return 0;
   return Math.max(0, Math.ceil(header.getBoundingClientRect().height));
 }
 

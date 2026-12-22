@@ -13,9 +13,7 @@ const enabled = import.meta.env.PUBLIC_PRIVATE_WORK_ENABLED === "true";
 
 {enabled && (
   <aside class:list={["private-work-link", `private-work-link--${placement}`]} aria-label="Private work">
-    <p>Private work</p>
-    <h2>Password required</h2>
-    <p>Selected work is available with a shared password.</p>
-    <a href="/private/" data-ascii-action="secondary">Open private access <span aria-hidden="true">→</span></a>
+    <h2>Private work</h2>
+    <p>More work is available with a password. <a href="/private/">Enter the password</a></p>
   </aside>
 )}

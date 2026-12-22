@@ -4,7 +4,7 @@
 // removes the cues too.
 import { isMotionActive } from "./lifecycle.js";
 
-const STRIPS = ".case-image-grid__items, .homepage-timeline__toc ol, [data-hscroll]";
+const STRIPS = ".case-image-grid__items, [data-hscroll]";
 const GALLERIES = ".case-image-grid__items, [data-hscroll='gallery']";
 const seen = new WeakSet();
 

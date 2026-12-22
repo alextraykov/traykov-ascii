@@ -1,27 +1,24 @@
 ---
-import type { HomepageVideo } from "../lib/homepage-overviews";
+import type { OverviewVideo } from "../lib/overview-media";
 
 type Props = {
-  video: HomepageVideo;
+  video: OverviewVideo;
   studyTitle: string;
-  captionId: string;
-  lead?: boolean;
+  captionId?: string;
+  // Only the picture and its pause button; the text around it already says what it shows.
+  bare?: boolean;
 };
 
-const { video, studyTitle, captionId, lead = false } = Astro.props;
+const { video, studyTitle, captionId, bare = false }: Props = Astro.props;
 const playLabel = `Play ${video.title}`;
 const pauseLabel = `Pause ${video.title}`;
+const describedBy = bare ? undefined : captionId;
 ---
 
-<figure
-  class:list={["project-overview__recording", { "project-overview__recording--lead": lead }]}
-  data-overview-video
-  data-reveal="rise"
-  data-reveal-duration="340"
->
+<figure class="overview-video" data-overview-video>
   <div class="overview-video__frame">
     <video
-      class="project-overview__media"
+      class="overview-video__media"
       controls
       muted
       loop
@@ -30,8 +27,8 @@ const pauseLabel = `Pause ${video.title}`;
       width={video.width}
       height={video.height}
       poster={video.poster}
-      aria-label={`${studyTitle}: ${video.title}`}
-      aria-describedby={captionId}
+      aria-label={bare ? `${studyTitle}: ${video.description}` : `${studyTitle}: ${video.title}`}
+      aria-describedby={describedBy}
       data-overview-video-media
     >
       <source src={video.src} type="video/mp4" />
@@ -56,14 +53,10 @@ const pauseLabel = `Pause ${video.title}`;
       <span class="visually-hidden" data-overview-video-label>Play</span>
     </button>
   </div>
-  <figcaption
-    id={captionId}
-    class="project-overview__caption"
-  >
-    <span class="project-overview__caption-label">{video.label}</span>
-    <span class:list={["project-overview__caption-detail", { "visually-hidden": lead }]}>
+  {!bare && (
+    <figcaption id={captionId} class="overview-video__caption">
       <strong>{video.title}</strong>
       <span>{video.description}</span>
-    </span>
-  </figcaption>
+    </figcaption>
+  )}
 </figure>

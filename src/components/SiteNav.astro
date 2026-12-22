@@ -1,5 +1,4 @@
 ---
-import SiteBanner from "./SiteBanner.astro";
 import MotionToggle from "./MotionToggle.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
@@ -10,32 +9,28 @@ type Props = {
   variant?: "default" | "case";
   // Full-screen tool pages have no footer, so their motion control sits in the bar.
   motionControl?: "footer" | "nav";
-  // The announcement ticker under the bar, on the pages that pass it.
-  banner?: boolean;
 };
 
-const { active, variant = "default", motionControl = "footer", banner = false }: Props = Astro.props;
+const { active, variant = "default", motionControl = "footer" }: Props = Astro.props;
 
 const links: Array<{ section: SiteNavSection; label: string; href: string }> = [
   { section: "work", label: "Work", href: "/#work" },
+  { section: "about", label: "About", href: "/about/" },
   { section: "notes", label: "Notes", href: "/notes/" },
   { section: "labs", label: "Labs", href: "/labs/" },
-  { section: "about", label: "About", href: "/about/" },
   { section: "contact", label: "Contact", href: "/contact/" }
 ];
 ---
 
 <a class="skip-link" href="#top" data-skip-link>Skip to content</a>
 <header class:list={["site-nav", variant === "case" && "site-nav--case"]}>
-  <a class="brand" href="/" aria-label="AT — Alexander Traykov home">AT</a>
+  <a class="brand" href="/" aria-label="Alexander Traykov, home">
+    <span class="brand__mark" aria-hidden="true"></span>
+    <span class="brand__name">Alexander Traykov</span>
+  </a>
   <nav aria-label="Primary">
     {links.map((link) => (
-      <a
-        href={link.href}
-        aria-current={active === link.section ? "page" : undefined}
-      >
-        <span class="site-nav__text">{link.label}</span>
-      </a>
+      <a href={link.href} aria-current={active === link.section ? "page" : undefined}>{link.label}</a>
     ))}
   </nav>
   <div class="site-nav__controls">
@@ -44,25 +39,8 @@ const links: Array<{ section: SiteNavSection; label: string; href: string }> = [
   </div>
   {variant === "case" && <div class="case-progress" aria-hidden="true"><span></span></div>}
 </header>
-{banner && <SiteBanner />}
 
 <script>
-  // Nav hover band (picks, C): it arrives 3 → 6 → 8 in CSS while hovered; leaving plays the short
-  // exit 6 → 3 → gone (two steps of 40 ms) through this class.
-  document.querySelectorAll<HTMLAnchorElement>(".site-nav nav a").forEach((link) => {
-    let timer = 0;
-    link.addEventListener("pointerleave", () => {
-      if (link.getAttribute("aria-current") === "page" || link.matches(":focus-visible")) return;
-      window.clearTimeout(timer);
-      link.classList.add("is-band-out");
-      timer = window.setTimeout(() => link.classList.remove("is-band-out"), 80);
-    });
-    link.addEventListener("pointerenter", () => {
-      window.clearTimeout(timer);
-      link.classList.remove("is-band-out");
-    });
-  });
-
   // Full-screen tool pages have no #top: the skip link then lands on the first thing after the bar.
   document.querySelectorAll<HTMLAnchorElement>("[data-skip-link]").forEach((link) => {
     if (document.getElementById("top")) return;

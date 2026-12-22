@@ -25,7 +25,7 @@ const bookingPageUrl = (() => {
 <html lang="en">
   <head>
     <SiteHead
-      title="Contact Alexander Traykov — AI Product Designer & UX Lead"
+      title="Contact Alexander Traykov, AI product designer"
       description="Contact Alexander Traykov about AI product design, enterprise UX, design systems, or a focused product-design conversation."
       path="/contact/"
     />
@@ -46,7 +46,7 @@ const bookingPageUrl = (() => {
 
     <main id="top" class="contact-page">
       <section class="contact-hero section-shell" aria-labelledby="contact-title">
-        <div class="contact-hero__copy" data-reveal="rise" data-reveal-duration="340" data-reveal-page-enter="true">
+        <div class="contact-hero__copy">
           <h1 id="contact-title">Get in touch.</h1>
           <p>
             Email me at <a href="mailto:hi@traykov.cc">hi@traykov.cc</a>. I usually reply in
@@ -54,7 +54,7 @@ const bookingPageUrl = (() => {
           </p>
         </div>
 
-        <div class="contact-layout" data-reveal-group>
+        <div class="contact-layout">
           {
             turnstileSiteKey ? (
               <form
@@ -65,7 +65,7 @@ const bookingPageUrl = (() => {
                 aria-describedby="contact-form-status"
               >
             <div class="contact-form__heading">
-              <h2>Tell me what you’re working on.</h2>
+              <h2>Or write here</h2>
             </div>
 
             <label>
@@ -135,13 +135,10 @@ const bookingPageUrl = (() => {
               <p>Sends directly to my inbox. Your address is only used to reply.</p>
                 <button
                   type="submit"
-                  data-ascii-action="primary"
-                  data-ascii-stream
-                  data-ascii-burst
+                  class="button"
                   data-contact-submit
                 >
                 <span data-contact-submit-label>Send message</span>
-                <span aria-hidden="true">↗</span>
               </button>
             </div>
 
@@ -152,36 +149,14 @@ const bookingPageUrl = (() => {
               </p>
             </noscript>
               </form>
-            ) : (
-              <section class="contact-direct" data-contact-direct aria-labelledby="contact-direct-title">
-                <div class="contact-direct__copy">
-                  <h2 id="contact-direct-title">Tell me what you’re working on.</h2>
-                  <p>Send me a little context about the project or problem.</p>
-                </div>
-                <a href="mailto:hi@traykov.cc" data-ascii-action="primary">
-                  <span>Write to hi@traykov.cc</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </section>
-            )
+            ) : null
           }
 
           <aside class="contact-call" aria-labelledby="contact-call-title">
-            <div>
-              <h2 id="contact-call-title">Prefer a call?</h2>
-              <p>Thirty minutes. No pitch, no pressure.</p>
-            </div>
-            <a
-              id="book-a-call"
-              href={bookingPageUrl}
-              data-booking-modal-open
-              data-ascii-action="secondary"
-              data-ascii-stream
-              data-ascii-burst
-            >
-              <span>Book a call</span>
-              <span aria-hidden="true">+</span>
-            </a>
+            <h2 id="contact-call-title">Prefer a call?</h2>
+            <p>
+              <a id="book-a-call" href={bookingPageUrl} data-booking-modal-open>Book thirty minutes</a> in my calendar.
+            </p>
           </aside>
         </div>
       </section>

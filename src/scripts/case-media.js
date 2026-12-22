@@ -1,10 +1,7 @@
 // Case-study switches (before/after, live states, gallery themes) and lazy prototype iframes.
 // Server markup is complete without JS: every panel is visible and switches stay hidden.
 
-import { isMotionActive, onMotionChange } from "./motion/lifecycle.js";
-import { curves, runField, setLevel } from "./motion/cells.js";
-import { scrambleElement } from "./motion/scramble.js";
-import { onTick } from "./motion/tick.js";
+import { isMotionActive } from "./motion/lifecycle.js";
 
 function pressOnly(group, active) {
   group.querySelectorAll("button").forEach((button) => {
@@ -130,240 +127,6 @@ function initScaledFrame(frame) {
   scaleObserver.observe(frame);
 }
 
-// Timeline (component specimen 36 · B): a reading line two thirds down the viewport. Each day
-// cell it passes lights to level 3, one every 30 ms going forward; each event it reaches turns its
-// mark solid and shows its entry. The latest reached mark blinks on the tick. Scrolling back
-// returns cells and entries at once. Motion off or no JS: everything is at rest, complete.
-function initTimeline(section) {
-  const items = [...section.querySelectorAll("[data-case-timeline-item]")];
-  if (!items.length) return;
-  const rows = items.map((item) => ({
-    item,
-    mark: item.querySelector(".case-timeline__mark"),
-    entry: item.querySelector(".case-timeline__entry"),
-    time: item.querySelector("time"),
-    days: [...item.querySelectorAll(".case-timeline__day")]
-  }));
-  const rest = () => {
-    section.removeAttribute("data-case-timeline-ready");
-    rows.forEach(({ item, mark, days }) => {
-      item.dataset.reached = "true";
-      item.removeAttribute("data-current");
-      if (mark) setLevel(mark, 8);
-      days.forEach((cell) => setLevel(cell, 3));
-    });
-  };
-  if (!isMotionActive()) {
-    rest();
-    return;
-  }
-  section.dataset.caseTimelineReady = "true";
-  rows.forEach(({ mark, days }) => {
-    if (mark) setLevel(mark, 3);
-    days.forEach((cell) => setLevel(cell, 0));
-  });
-
-  let timers = [];
-  let frame = 0;
-  // The reading line, in page coordinates. It sweeps down the timeline on its own once the
-  // timeline is in view, so every event resolves without the reader having to scroll to it.
-  let lineY = -Infinity;
-  const update = () => {
-    frame = 0;
-    if (!isMotionActive()) {
-      timers.forEach(clearTimeout);
-      timers = [];
-      rest();
-      return;
-    }
-    section.dataset.caseTimelineReady = "true";
-    const line = lineY - window.scrollY;
-    let current = -1;
-    let queue = 0;
-    rows.forEach(({ item, mark, time, days }, index) => {
-      const reached = item.getBoundingClientRect().top < line;
-      if (reached) current = index;
-      if (reached && item.dataset.reached !== "true") {
-        item.dataset.reached = "true";
-        if (mark) setLevel(mark, 8);
-        if (time) scrambleElement(time, { duration: 240 });
-      } else if (!reached && item.dataset.reached === "true") {
-        delete item.dataset.reached;
-        if (mark) setLevel(mark, 3);
-      }
-      days.forEach((cell) => {
-        const passed = cell.getBoundingClientRect().top < line;
-        const lit = cell.dataset.level !== "0";
-        if (passed && !lit && cell.dataset.pending !== "true") {
-          cell.dataset.pending = "true";
-          queue += 1;
-          timers.push(
-            setTimeout(() => {
-              delete cell.dataset.pending;
-              if (cell.getBoundingClientRect().top < lineY - window.scrollY) setLevel(cell, 3);
-            }, 30 * queue)
-          );
-        } else if (!passed && (lit || cell.dataset.pending === "true")) {
-          delete cell.dataset.pending;
-          setLevel(cell, 0);
-        }
-      });
-    });
-    rows.forEach(({ item, mark }, index) => {
-      item.toggleAttribute("data-current", index === current);
-      if (index !== current && item.dataset.reached === "true" && mark) setLevel(mark, 8);
-    });
-  };
-  // The latest reached mark blinks 10 ticks solid, 10 ticks at level 3; it rests solid.
-  onTick(section, (count) => {
-    const row = rows.find(({ item }) => item.hasAttribute("data-current"));
-    if (row?.mark) setLevel(row.mark, Math.floor(count / 10) % 2 ? 3 : 8);
-  });
-  const onScroll = () => {
-    if (!frame) frame = requestAnimationFrame(update);
-  };
-  const sweep = () => {
-    const start = section.getBoundingClientRect().top + window.scrollY;
-    const length = section.offsetHeight;
-    const duration = Math.min(1800, 160 * rows.length);
-    const t0 = performance.now();
-    const step = (now) => {
-      const p = Math.min(1, (now - t0) / duration);
-      lineY = start + length * (1 - Math.pow(1 - p, 3)) + (p === 1 ? Infinity : 0);
-      update();
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-  const io = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
-      io.disconnect();
-      sweep();
-    },
-    { threshold: 0.15 }
-  );
-  io.observe(section);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onMotionChange(() => onScroll(), { immediate: false });
-}
-
-// Quote carousel: one quote at a time, each change a quick dither out and in. A meter per quote
-// runs on CSS steps and advances the carousel when it fills. Pointer, focus or Pause hold it.
-function initQuotes(section) {
-  const slides = [...section.querySelectorAll("[data-case-quote-slide]")];
-  const controls = section.querySelector("[data-case-quotes-controls]");
-  const meters = [...section.querySelectorAll("[data-case-quote-go]")];
-  const pause = section.querySelector("[data-case-quote-pause]");
-  const stage = section.querySelector(".case-quotes__stage");
-  if (slides.length < 2 || !controls || !pause || !stage) return;
-  let index = 0;
-  let userPaused = !isMotionActive();
-  let held = false;
-  let visible = false;
-  let stop = () => {};
-
-  const playing = () => !userPaused && !held && visible && isMotionActive();
-  const sync = () => {
-    section.toggleAttribute("data-playing", playing());
-    pause.setAttribute("aria-pressed", String(userPaused));
-    pause.textContent = userPaused ? "Play" : "Pause";
-    stage.setAttribute("aria-live", playing() ? "off" : "polite");
-  };
-
-  const show = (next, { instant = false } = {}) => {
-    const outgoing = slides[index];
-    index = (next + slides.length) % slides.length;
-    const incoming = slides[index];
-    meters.forEach((meter, at) => {
-      meter.toggleAttribute("data-current", at === index);
-      meter.toggleAttribute("data-done", at < index);
-      meter.setAttribute("aria-current", String(at === index));
-    });
-    // Restart the current meter's fill.
-    const fill = meters[index].firstElementChild;
-    fill.style.animation = "none";
-    void fill.offsetWidth;
-    fill.style.animation = "";
-    stop();
-    slides.forEach((slide) => {
-      if (slide !== outgoing && slide !== incoming) {
-        slide.dataset.state = "off";
-        slide.removeAttribute("data-level");
-      }
-    });
-    if (instant || !isMotionActive() || outgoing === incoming) {
-      outgoing.dataset.state = "off";
-      incoming.dataset.state = "on";
-      incoming.removeAttribute("data-level");
-      return;
-    }
-    incoming.dataset.state = "in";
-    setLevel(incoming, 0);
-    stop = runField({
-      values: [0, 1],
-      total: 90,
-      curve: curves.out,
-      steps: 7,
-      stepMs: 26,
-      render: (stepAt) => {
-        const out = stepAt(0);
-        const into = stepAt(1);
-        setLevel(outgoing, 8 - Math.max(0, out + 1));
-        setLevel(incoming, Math.max(0, into + 1));
-      },
-      done: () => {
-        outgoing.dataset.state = "off";
-        outgoing.removeAttribute("data-level");
-        incoming.dataset.state = "on";
-        incoming.removeAttribute("data-level");
-      }
-    });
-    const by = incoming.querySelector(".case-quotes__by");
-    if (by) scrambleElement(by, { duration: 300 });
-  };
-
-  meters.forEach((meter) => {
-    meter.firstElementChild.addEventListener("animationend", () => {
-      if (playing()) show(index + 1);
-    });
-    meter.addEventListener("click", () => show(Number(meter.dataset.caseQuoteGo)));
-  });
-  section.querySelectorAll("[data-case-quote-step]").forEach((button) =>
-    button.addEventListener("click", () => show(index + Number(button.dataset.caseQuoteStep)))
-  );
-  pause.addEventListener("click", () => {
-    userPaused = !userPaused;
-    sync();
-  });
-  section.addEventListener("pointerenter", () => {
-    held = true;
-    sync();
-  });
-  section.addEventListener("pointerleave", () => {
-    held = false;
-    sync();
-  });
-  section.addEventListener("focusin", () => {
-    held = true;
-    sync();
-  });
-  section.addEventListener("focusout", (event) => {
-    if (section.contains(event.relatedTarget)) return;
-    held = false;
-    sync();
-  });
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  }, { threshold: 0.4 }).observe(section);
-
-  section.dataset.caseQuotesReady = "true";
-  controls.hidden = false;
-  show(0, { instant: true });
-  sync();
-}
-
 // Drag-to-compare (component specimen 30 · B): the after image is clipped at the split; the range
 // input under the pointer carries dragging and the keyboard (arrows, Home, End, Page keys). A corner
 // label steps out of the way while the divider would cross it.
@@ -403,7 +166,6 @@ function initSlider(figure) {
     range.focus({ preventScroll: true });
     range.setPointerCapture(event.pointerId);
     figure.dataset.dragging = "true";
-    figure.dataset.touched = "true";
     fromPointer(event);
   });
   range.addEventListener("pointermove", (event) => {
@@ -413,24 +175,10 @@ function initSlider(figure) {
   range.addEventListener("pointerup", stop);
   range.addEventListener("pointercancel", stop);
   range.addEventListener("lostpointercapture", stop);
-  range.addEventListener("keydown", () => (figure.dataset.touched = "true"), { once: true });
   range.hidden = false;
   figure.dataset.caseSliderReady = "true";
   set(Number(range.value));
   new ResizeObserver(() => clearCorners(Number(range.value))).observe(stage);
-
-  // One quick stepped nudge the first time it is seen, so it reads as something to drag.
-  if (isMotionActive()) {
-    const nudge = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      nudge.disconnect();
-      const path = [50, 46, 42, 46, 50, 54, 58, 54, 50];
-      path.forEach((value, at) => setTimeout(() => {
-        if (figure.dataset.touched !== "true" && isMotionActive()) set(value);
-      }, 500 + at * 40));
-    }, { threshold: 0.6 });
-    nudge.observe(stage);
-  }
 
   const group = figure.querySelector("[data-case-slider-switch]");
   if (group) {
@@ -593,8 +341,6 @@ export function initCaseMedia(root = document) {
   initHints(root);
   root.querySelectorAll(".case-live:has([data-case-deck])").forEach(initDeck);
   root.querySelectorAll("[data-case-live-scaled]").forEach(initScaledFrame);
-  root.querySelectorAll("[data-case-timeline]").forEach(initTimeline);
-  root.querySelectorAll("[data-case-quotes]").forEach(initQuotes);
   root.querySelectorAll("[data-case-slider]").forEach(initSlider);
   root.querySelectorAll("[data-case-lens]").forEach(initLens);
   root.querySelectorAll("[data-case-compare]").forEach(initCompare);

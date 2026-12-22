@@ -1,17 +1,24 @@
 ---
 import ObjTurntable from "../components/ObjTurntable.astro";
-import HomepageTimeline from "../components/HomepageTimeline.astro";
 import PrivateWorkLink from "../components/PrivateWorkLink.astro";
-import ProjectOverview from "../components/ProjectOverview.astro";
 import SiteAnalytics from "../components/SiteAnalytics.astro";
-import SiteHead from "../components/SiteHead.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import { getCaseStudies } from "../lib/content";
-import { getHomepageOverviews } from "../lib/homepage-overviews";
+import SiteHead from "../components/SiteHead.astro";
 import SiteNav from "../components/SiteNav.astro";
+import portraitAscii from "../assets/portrait.txt?raw";
+import WorkCard from "../components/WorkCard.astro";
+import { getCaseStudies } from "../lib/content";
+import { getHomeWork } from "../lib/home-work";
+import { getNotes } from "../lib/substack";
 import "../styles/global.css";
 
-const homepageOverviews = getHomepageOverviews(getCaseStudies());
+const work = getHomeWork(getCaseStudies());
+const recentNotes = (await getNotes()).slice(0, 3);
+const labs = [
+  { title: "Breathing grids", href: "/labs/breathing-grids/" },
+  { title: "Glyph kit", href: "/labs/glyph-kit/" },
+  { title: "Turntable Playground", href: "/playground/" }
+];
 
 const siteUrl = "https://traykov.cc";
 const structuredData = [
@@ -38,22 +45,21 @@ const structuredData = [
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${siteUrl}/#website`,
-    name: "Alexander Traykov Portfolio",
+    name: "Alexander Traykov",
     url: siteUrl,
     author: { "@id": `${siteUrl}/#person` },
     description:
-      "Product design case studies by Alexander Traykov across AI app creation, automation, design systems, and enterprise software."
+      "Product design case studies by Alexander Traykov: Pave, Quickbase Pipelines, Connection Central and Synapse-Sys."
   }
 ];
-
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <SiteHead
-      title="Product Designer — Alexander Traykov"
-      description="Alexander Traykov designs AI products, enterprise software, and design systems from early product questions through shipped interaction detail."
+      title="Alexander Traykov, AI product designer"
+      description="Alexander Traykov is a product designer at Quickbase and the founding designer of Pave, its AI app builder. Case studies on Pave, Pipelines, Connection Central and Synapse-Sys."
       path="/"
       structuredData={structuredData}
     />
@@ -61,12 +67,19 @@ const structuredData = [
   </head>
   <body data-page-type="home">
 
-    <SiteNav active="work" banner />
+    <SiteNav active="work" />
 
-    <main id="top">
-      <section class="about-hero section-shell" aria-labelledby="hero-title">
+    <main id="top" class="home">
+      <section class="home-intro section-shell" aria-labelledby="hero-title">
+        <div class="home-intro__copy">
+          <h1 id="hero-title">I’m Alexander Traykov, a product designer at Quickbase.</h1>
+          <p>
+            I was the founding designer of Pave, an AI app builder that went from an early alpha to a public launch in
+            seven months. I design in code and stay with the work until it ships.
+          </p>
+        </div>
         <ObjTurntable
-          class="about-turntable"
+          class="about-turntable home-intro__portrait"
           asciiClass="about-turntable__ascii"
           name="me"
           objSrc="/models/me.glb"
@@ -78,61 +91,69 @@ const structuredData = [
           hover={0.28}
           click={0.46}
           glow={0.18}
-          enableReveal={1}
-          revealDuration={1280}
-          revealScatter={0.55}
+          enableReveal={0}
+          staticAscii={portraitAscii}
           enableDisperse={1}
           disperse={1}
           magnetism={1}
           disperseRadius={1}
           trailDecay={1}
-          enableExplosion={1}
-          explosion={1}
-          explosionRadius={1}
-          ripple={1}
+          enableExplosion={0}
           enableColorClick={0}
-          colorClick={1}
           enableColorDisperse={0}
-          colorDisperse={1}
           ariaLabel=""
         />
+      </section>
 
-        <div class="about-hero-copy" data-reveal="rise" data-reveal-duration="340" data-reveal-page-enter="true">
-          <p class="about-title__prefix" data-scramble data-scramble-trigger="load" data-scramble-duration="260">Alexander Traykov</p>
-          <h1 id="hero-title" class="about-title about-title--role">
-            Product designer
-          </h1>
-          <p class="about-hero-lede">
-            I design, code and ship software from micro-businesses to large enterprises.
-          </p>
-        </div>
-</section>
+      <div id="work" class="home-work">
+        <section class="work-section section-shell" aria-labelledby="pave-title">
+          <header class="work-section__head">
+            <h2 id="pave-title">Pave</h2>
+            <p>Quickbase’s AI app builder.</p>
+          </header>
+          <div class="work-grid work-grid--lead">
+            {work.pave.map((item, index) => <WorkCard item={item} lead={index === 0} />)}
+          </div>
+        </section>
 
-      <HomepageTimeline>
-        <section id="work" class="work section-shell" aria-labelledby="work-title">
-          <!-- Verification contract: Four selected case studies. -->
-          <h2 id="work-title" class="visually-hidden">Work</h2>
-
-          <div class="project-overview-list">
-            {homepageOverviews.map((overview, index) => (
-              <ProjectOverview overview={overview} index={index} />
-            ))}
+        <section class="work-section section-shell" aria-labelledby="more-work-title">
+          <header class="work-section__head">
+            <h2 id="more-work-title">More work</h2>
+          </header>
+          <div class="work-grid">
+            {work.other.map((item) => <WorkCard item={item} />)}
           </div>
           <PrivateWorkLink />
         </section>
-      </HomepageTimeline>
+      </div>
+
+      <div class="home-more section-shell">
+        <section aria-labelledby="home-notes-title">
+          <h2 id="home-notes-title"><a href="/notes/">Notes</a></h2>
+          <ul>
+            {recentNotes.map((note) => (
+              <li><a href={`/notes/${note.slug}/`}>{note.title}</a></li>
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="home-labs-title">
+          <h2 id="home-labs-title"><a href="/labs/">Labs</a></h2>
+          <ul>
+            {labs.map((lab) => (
+              <li><a href={lab.href}>{lab.title}</a></li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </main>
 
     <SiteFooter />
 
     <script>
-      import { registerTurntables } from "../scripts/turntable-loader.js";
-      import { initializeHomepageTimeline } from "../scripts/homepage-timeline.js";
       import { initializeOverviewVideos } from "../scripts/overview-video.js";
+      import { registerTurntables } from "../scripts/turntable-loader.js";
 
-      initializeHomepageTimeline();
       initializeOverviewVideos();
-
       registerTurntables(
         "[data-obj-turntable]",
         () => import("../scripts/obj-turntable.js"),

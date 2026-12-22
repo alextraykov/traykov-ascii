@@ -12,6 +12,7 @@ const staticPaths = [
   "/cv/",
   "/notes/",
   "/labs/",
+  "/labs/breathing-grids/",
   "/labs/ascii-banner/",
   "/labs/glyph-kit/",
   "/labs/presenting-in-code/",

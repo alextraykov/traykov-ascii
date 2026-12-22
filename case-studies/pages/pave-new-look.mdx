@@ -5,7 +5,7 @@ status: launched
 pubDate: 2026-10-17
 tags: [pave, brand, light-mode, design-systems, motion, design-engineering, launch]
 heroImage: /case-studies/pave-light-mode/live/home-light.webp
-readTime: 7 min
+readTime: 5 min
 summary: "A blueprint home and a light mode with real depth, designed in code and shipped to every Pave user in one release, 20 days after the first audit."
 role: "Lead product designer and design engineer"
 year: 2026
@@ -15,11 +15,11 @@ order: -3
 
 ## Summary
 
-In late September Pave by Quickbase had two problems at its front door. The home page put a gradient blob behind the prompt, and it looked like every other AI tool's home. Light mode was so flat that panels disappeared into the page. Product leadership wanted light mode to become the default before a marketing push.
+In late September Pave had two problems at its front door. The home page put a gradient blob behind the prompt, like every other AI tool. Light mode was so flat that panels disappeared into the page, and product leadership wanted it to become the default.
 
-I designed both at once, in code, and handed engineering decisions it could build in days. The blueprint home merged within a day of engineering's first commit. Light mode went from handoff to merged in under a week. Both went live for every Pave user in one release on 15 October, and the marketing site moved onto the same sheet the next morning. For the first time since launch, the website and the product looked like one thing.
+I designed both at once, in code, and handed engineering decisions it could build in days. Both went live for every Pave user in one release on 15 October, and the marketing site moved onto the same sheet the next morning.
 
-Designed by Alex Traykov. Implemented by Austin Colcord (shoutout). Thanks also to Borislav Vasilev (marketing engineer) and Ericson de Agosto.
+Designed by Alex Traykov. Implemented by Austin Colcord. Thanks also to Borislav Vasilev (marketing engineer) and Ericson de Agosto.
 
 ```case-stat
 20 | days from the first audit to live for every Pave user
@@ -37,9 +37,9 @@ title: Thirty coded directions, one blueprint
 src: /case-studies/pave-new-look/live/home-tree.html
 width: 1728
 height: 576
-length: 230
+length: 160
 fallback: /case-studies/pave-new-look/tree/home-final.webp
-hint: Scroll to play it · hover any direction
+hint: Scroll to play
 From the gradient, through every direction I coded, to the blueprint that shipped.
 ```
 
@@ -71,16 +71,14 @@ Sales | Alex the new design/background is money. Great work
 
 ## Turn the home into a living spreadsheet
 
-Most people who build on Quickbase already run their work in spreadsheets. So the home became a living spreadsheet: a grid that breathes, and cells that open to draw what Pave can make from it: a table, a form, a workflow, a connection to your data, a whole app.
+Most people who build on Quickbase already run their work in spreadsheets. So the home became a living spreadsheet: a grid that breathes, and cells that open to draw what Pave can make from it: a table, a form, a workflow, a connection to your data, a whole app. Every drawing is something you can ask the prompt box for.
 
-Every drawing on the sheet is something you can ask the prompt box for.
-
-A generative background has one job it must never fail: don't clip a wireframe, squash a column or open a cell under the prompt box. For a while it did all three, and "it looks a bit off sometimes" was the most precise thing I could say about it. So I built an audit that scores every open cell on five checks and wrote layout rules until every cell passed, on desktop and phone, inside the frame budget at four times CPU slowdown.
+A generative background has one job it must never fail: don't clip a wireframe, squash a column or open a cell under the prompt box. For a while it did all three. So I built an audit that scores every open cell on five checks and wrote layout rules until every cell passed, on desktop and phone, inside the frame budget at four times CPU slowdown.
 
 ```case-live
 title: The grid prototype
 src: /case-studies/pave-blueprint/live/grid-prototype.html?v=4A&present=1&t=light
-hint: Interactive · hover the grid, click the sheet
+hint: Interactive
 width: 1440
 height: 900
 fallback: /case-studies/pave-blueprint/img/blueprint-grid.webp
@@ -88,7 +86,7 @@ tag: Concept
 The prototype I explored in. Hover the grid for the ruler, click bare sheet for a leader line, type in the box.
 ```
 
-I built the whole concept in code, from the grid and its drawings to the motion and the layout rules. There was nothing to translate and no Figma file to hand over. Engineering got the running prototype and my patches, ported the engine line for line and merged it within a day. The Quickbase web team built the website hero from the same package, which is why the site could follow the product the next morning. And because the sheet is code rather than a mockup, it's slowly becoming the visual language for Pave's ad explorations too.
+I built the whole concept in code, so there was nothing to translate. Engineering got the running prototype and my patches, ported the engine line for line and merged it within a day. The Quickbase web team built the website hero from the same package, which is why the site could follow the product the next morning.
 
 The same sheet went behind sign-in and the account and error pages. Before that, signing out of a polished builder dropped you onto a page that looked like another company.
 
@@ -98,12 +96,10 @@ The finding was small and a little embarrassing. Every surface was the same tone
 
 My first recommendation was a warm paper palette. Its own risk note said Pave would become paper. I had recommended a rebrand by accident, inside a light mode fix. So I kept the structure and dropped the palette: three layers, built from colours Pave already shipped. Nobody has to approve a colour that doesn't exist.
 
-I pitched it as a deck that runs on the real interface, so product leadership could point at the levels themselves.
-
 ```case-live
 title: Three levels, one palette
 src: /case-studies/pave-new-look/levels/index.html
-hint: Interactive · point at a level
+hint: Interactive
 width: 1440
 height: 810
 fallback: /case-studies/pave-light-mode/img/deck-slide-03.webp
@@ -126,15 +122,13 @@ Layer system | /case-studies/pave-light-mode/img/proto-build-layers-light.webp
 X-ray | /case-studies/pave-light-mode/img/proto-build-xray.webp
 ```
 
-My first handoff still carried recommendations next to open questions. Engineering asked for decisions instead. Fair. "Take the recommendation unless someone objects" isn't something you can build to. I made every remaining call the same week, and the package became Figma frames, a token map, acceptance criteria written as visual checks and a patch I'd tested locally. Engineering merged it within a week.
-
-Recommendations aren't a spec.
+My first handoff still carried recommendations next to open questions. Engineering asked for decisions instead. Fair. I made every remaining call the same week, and the package became Figma frames, a token map, acceptance criteria written as visual checks and a patch I'd tested locally. Engineering merged it within a week.
 
 ## Ship both in one release
 
-Running two redesigns at once had one real cost. The blueprint file and the light mode file drew the sidebar differently, and engineering had to ask which one was right. That was my mess: I'd designed the same navigation twice, a few days apart. I dropped the frosted variant (it looked cool and wasn't used anywhere else) and folded the blueprint's card into the raised layer. One system now covers the front door and the builder.
+Running two redesigns at once had one real cost. The blueprint file and the light mode file drew the sidebar differently, and engineering had to ask which one was right. That was my mess: I'd designed the same navigation twice, a few days apart. I dropped the frosted variant and folded the blueprint's card into the raised layer. One system now covers the front door and the builder.
 
-The day after the merge I measured the build against the spec on every main page, not only the ones with a design to compare against. It scored 8.0 out of 10, and the gaps were mostly pages I never drew. Product took over that list.
+The day after the merge I measured the build against the spec on every main page. It scored 8.0 out of 10, and the gaps were mostly pages I never drew. Product took over that list.
 
 ```case-compare
 title: The live home, light and dark
@@ -144,7 +138,7 @@ Dark | /case-studies/pave-new-look/compare/home-live-dark.webp | The same home i
 
 ## In short
 
-Pave's new look is the clearest example I have of design engineering as the foundation for software's newest and most valuable currency: pace. Every deliverable was something engineering could build straight from, so we pitched, pivoted, prioritised, built and shipped it in 20 days. That pace is rare anywhere. In an enterprise company like Quickbase, it's rarer still.
+Every deliverable was something engineering could build straight from, so we pitched, changed direction, built and shipped two redesigns in 20 days. That pace is rare in an enterprise company, and it came from designing in the same material the product is made of.
 
 ## Related work
 

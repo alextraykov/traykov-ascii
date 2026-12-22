@@ -1,26 +1,18 @@
 // Tabs and segmented controls (picks, A). The selected option is solid. A pointer click fills the
 // new option in reading order through levels 2 → 4 → 6 → 8 (20 ms a step, 80 ms spread) while the
-// old one empties in one step, and the panel the group controls snaps in (one step after 120 ms).
+// old one empties in one step.
 // Keyboard changes (arrows, Home, End, Enter, Space) land on the next frame with no fill animation.
 // The owning scripts keep aria-pressed / aria-selected; this only draws.
 import { fillLayer } from "./cells.js";
 import { isMotionActive } from "./lifecycle.js";
 
 const GROUPS = [
-  ".case-switch",
   ".breathing-grid__variants",
   ".breathing-grid__inspector > [role='group']",
   ".playground-flip-tabs",
   ".pave-turntable-tabs",
   ".pc-controls"
 ].join(", ");
-
-// The panel each group controls and how it arrives when the selection changes: the A snap, except
-// case evidence stages, which keep their B band sweep (owned by the case-evidence components).
-const PANELS = [
-  [".breathing-grid__variants, .breathing-grid__inspector > [role='group']", (group) => group.closest(".breathing-grid")?.querySelector(".breathing-grid__stage"), "is-snapping"],
-  [".case-switch", (group) => group.closest("figure")?.querySelector(".case-compare__stage, .case-compare__media, .case-live__frame") || group.nextElementSibling, "is-sweeping"]
-];
 
 const isSelected = (button) =>
   button.getAttribute("aria-pressed") === "true" || button.getAttribute("aria-selected") === "true" || button.classList.contains("is-active");
@@ -49,9 +41,6 @@ function enhance(group) {
   group.addEventListener("keydown", () => { keyedAt = performance.now(); }, true);
   group.addEventListener("click", (event) => { if (event.detail === 0) keyedAt = performance.now(); }, true);
 
-  const panelEntry = PANELS.find(([selector]) => group.matches(selector));
-  const panelFor = panelEntry?.[1];
-  const panelClass = panelEntry?.[2] || "is-snapping";
   let selected = buttons.find(isSelected) || null;
 
   const sync = () => {
@@ -65,13 +54,6 @@ function enhance(group) {
         : { levels: [8], stepMs: 1, total: 0 });
     }
     selected = next;
-    const panel = panelFor?.(group);
-    if (animate && panel instanceof HTMLElement) {
-      panel.classList.remove("is-snapping", "is-sweeping");
-      void panel.offsetWidth;
-      panel.classList.add(panelClass);
-      panel.addEventListener("animationend", () => panel.classList.remove(panelClass), { once: true });
-    }
   };
 
   new MutationObserver(sync).observe(group, {

@@ -5,9 +5,9 @@ status: launched
 pubDate: 2026-07-20
 tags: [ai, product-design, design-engineering, enterprise-software, launch]
 heroImage: /case-studies/pave-nav/manage-mode-builder-view.webp
-readTime: 13 min
-summary: "Designing Pave's enterprise AI app builder, planning flows, direct editing, and navigation"
-role: "Design Manager + hands-on IC"
+readTime: 9 min
+summary: "How an engineer-built alpha became Pave, Quickbase's AI app builder: the builder, Plan Mode, Direct Edit and navigation."
+role: "Founding product designer, interim Design Manager"
 year: 2026
 group: "Pave"
 order: -2
@@ -15,11 +15,11 @@ order: -2
 
 ## Summary
 
-I joined an early AI app builder made by engineers. Within seven months it became Pave, a public product with a clear builder, version control, Plan Mode, Direct Edit and a navigation system built around Build and Manage. I was the first designer on it: research, product structure, coded prototypes, interaction models, design QA and engineering handoff, then interim Design Manager while staying a full-time IC.
+I joined an early AI app builder made by engineers. Within seven months it was Pave, a public product with a clear builder, version control, Plan Mode, Direct Edit and navigation built around Build and Manage. I was its first designer, across research, product structure, coded prototypes, design QA and handoff, and later interim Design Manager while staying a full-time IC.
 
-Plan Mode, Direct Edit and email notifications are publicly documented. Navigation Phase 1 shipped to production on July 16, 2026. The broader administration concepts below did not ship, and each chapter says which is which.
+Plan Mode, Direct Edit and email notifications are publicly documented. The first phase of the new navigation shipped on July 16, 2026. Where a chapter shows something that did not ship, it says so.
 
-Engineering brain: [Matthew Schweers](https://www.linkedin.com/in/schweers/) (shoutout). Product direction: Ryan Murray. Visual and brand direction: [Johnny Lee](https://www.johnny-lee.com/).
+Engineering: [Matthew Schweers](https://www.linkedin.com/in/schweers/). Product: Ryan Murray. Visual and brand direction: [Johnny Lee](https://www.johnny-lee.com/).
 
 ```case-stat
 7 mo | from an engineer-built alpha to a public launch
@@ -37,17 +37,17 @@ title: Pave in 26 seconds
 file: public/case-studies/media/pave-portfolio-loop.mp4
 poster: /case-studies/media/pave-portfolio-loop-poster.jpg
 
-A quick look at the builder, Plan Mode, versioning and Direct Edit, plus an early workflow idea. The chapters below show what shipped and what stayed as a prototype.
+The builder, Plan Mode, versioning and Direct Edit, plus an early workflow idea that did not ship.
 ```
 
 ```case-image-grid
-title: The transformation at a glance
-note: Scroll sideways to compare the builder lineage from Flint through Blinq, Pave v1 and Pave's new navigation.
+title: Four builders, one product
+note: The same product, from the first shell to the new navigation.
 columns: 4
-/case-studies/pave-evidence/scaffold-jan-2026-blinq.webp | 01 / Flint to Blinq | The earliest retained builder shell already carries the Blinq name. It preserves the chat-and-preview structure at the Flint-to-Blinq handoff; a Flint-labeled capture is not in the current archive.
-/case-studies/pave-evidence/blinq-builder-workspace.png | 02 / Blinq builder | Blinq expanded that shell into one workspace for app selection, conversation, build activity and preview.
-/case-studies/pave-evidence/pave-v1-builder.png | 03 / Pave v1 builder | The first Pave builder kept the global rail and split chat/preview model while the product system changed underneath it.
-/case-studies/pave-evidence/direct-edit-sequence.webp | 04 / Pave new navigation | The Build/Manage header and app-level context reorganized the same builder around the product Pave had become.
+/case-studies/pave-evidence/scaffold-jan-2026-blinq.webp | Flint to Blinq | The earliest builder I kept a capture of.
+/case-studies/pave-evidence/blinq-builder-workspace.png | Blinq | App selection, conversation, build activity and preview in one workspace.
+/case-studies/pave-evidence/pave-v1-builder.png | Pave v1 | The same shell, with a new product system underneath.
+/case-studies/pave-evidence/direct-edit-sequence.webp | New navigation | One header, with Build and Manage.
 ```
 
 ## Seven months
@@ -60,35 +60,23 @@ Dec 2025 | Joined the alpha | A chat beside an iframe, and not much else decided
 15 Oct | A new front door | The blueprint home and light mode, live for everyone.
 ```
 
-## From working alpha to a public product
+## Turn a demo into one builder
 
-I joined an engineer-built alpha that could turn a prompt into software using Quickbase's backend. The main loop worked: chat sent a request, the LLM generated the code and an iframe showed the result. The rest of the product was still unclear. Back then, Vibe UI had screens, but no clear entry point, navigation, role model, build states or recovery behavior.
-
-## One workspace for chat, building and preview
-
-As the product became Blinq, the sidebar, chat and app preview still did not feel like one builder.
+The alpha could turn a prompt into software on Quickbase's backend: chat sent a request, the model wrote the code and an iframe showed the result. It had no clear entry point, navigation, role model, build states or way to recover.
 
 ```case-video-copy
 title: Blinq builder clickthrough
 file: public/case-studies/media/pave/blinq-builder-clickthrough.mp4
 poster: /case-studies/media/pave/blinq-builder-clickthrough-poster.jpg
 
-This coded clickthrough shows the first complete Blinq surface: entry, builder, themes, projects, notifications and the chat-and-preview relationship. The app names and data are prototype content.
+A coded clickthrough of the first complete builder. The app names and data are sample content.
 ```
 
-I moved the main design work from Figma Make into a more robust repository on GitHub. I did not want to pay the same extra token costs in Claude, and I wanted more freedom, robustness and power in the prototypes.
+We kept chat next to the app after the first build. The preview was the feedback loop: ask, see the app change, correct it, repeat. The sidebar collapsed, the columns resized, and the boundaries and top bar stayed fixed so changing modes did not make the whole app jump.
 
-Back to the building experience: we wanted more of the building process to happen inside chat. We even imagined all of it happening there, at least in theory. That made it useful to keep chat beside the builder after the first app appeared. The preview stayed as the visual anchor and the feedback loop for the conversation: ask for something, see the app change, correct it and repeat.
+I also tested three role-based home views internally. A builder, an admin and an end user had different jobs, and one interface did not serve them just because they shared a login. That first role model was incomplete, but it gave us something real to improve.
 
-The sidebar could expand and collapse, which gave people more building space and less noise when they needed to focus. Chat and the builder used resizable columns. Their boundaries and the top bar stayed fixed, so dragging the split or changing modes did not make the whole app jump around. Themes were a big deal then, so we gave them more space instead of hiding them in settings. 2026 update: enterprise customers still ask for them often.
-
-The top bar became a product-status area. Preview, Publish, Refresh and Live App had to stay clear without getting in the way of building. You can judge how well that worked in [the navigation rework](#rebuild-navigation-around-the-product-pave-had-become). It really did not.
-
-I also tested three role-based home views internally. That gave us a clear observation: a builder, an admin and an end user had different jobs. Giving them the same interface because they shared a login or homepage did not work.
-
-That first role model was incomplete, but it gave us something real to improve.
-
-## Component preview for engineers to refer to
+## Show what the build is doing
 
 A spinner could show that Pave was busy. It could not show what was happening, whether progress was real or when a person could safely step in.
 
@@ -97,245 +85,143 @@ title: Build status and component-state preview
 file: public/case-studies/media/pave/blinq-build-status-preview.mp4
 poster: /case-studies/media/pave/blinq-build-status-preview-poster.jpg
 
-I built the component preview so engineering had one place to check each new Blinq component: its states, visual design and intended motion. This was my first attempt to close the gap between a polished prototype and something engineers could inspect and rebuild in the product repository. The content is mocked because this is a handoff artifact.
+One place for engineering to check each new component: its states, its look and its motion.
 ```
 
-The build experience needed a few clear signals:
+The build had to say four things: the request was understood, work had started and had steps, the app was changing, and you could take over again when it finished. Active work expanded, completed work collapsed, and every signal stayed tied to the preview.
 
-- The request was understood.
-- Work had started and had steps.
-- The generated app was changing in the preview.
-- The person could take control again when execution finished.
+## Make going back safe
 
-I explored top-bar status, inline build steps, message queues and `SubagentBubble` components. Active work expanded. Completed work collapsed. The preview kept every signal tied to the app.
-
-The environment had reusable components, design tokens, dark mode, accessibility checks, motion rules and handoff notes based on states. I started to confuse the size of the repository with how easy it was for the team to use. [Direct Edit](#direct-edit-introducing-granular-change) exposed that gap.
-
-## Sense of safety when building
-
-Version history and reverting were already in the alpha. They were becoming common in AI builders, and enterprise users reasonably expected them.
-
-I explored two ways to go back. The first stayed inside chat and tied recovery to the prompt that created each version. The second used a timeline where people could browse old versions, preview one in the builder and then revert to it. Together, these gave people two ways to find the same powerful feature.
+Version history and reverting were already in the alpha. What was missing was a view of the consequence. In my explorations the conversation dimmed every message after the chosen version, and the preview showed the older app in place.
 
 ```case-video-copy
 title: Blinq version-history exploration
 file: public/case-studies/media/pave/blinq-version-history.mp4
 poster: /case-studies/media/pave/blinq-version-history-poster.jpg
 
-This prototype explores restore entry points in chat and a version timeline inside the builder. People could preview an older app before reverting to it.
+Two ways back: from the prompt that made a version, or from a timeline with a preview. Neither shipped.
 ```
 
-People needed to see which version they were choosing and what would disappear. The conversation dimmed every message after that version. The builder preview showed the older app in place.
-
-“Go back” sounds harmless until the interface shows how much work “back” contains.
-
-The alpha supported history and reverting. These interactions were early explorations. They did not make it into the product because priorities changed and versioning is hard to build well. I know that from working on Quickbase's core CI/CD and ALM systems.
-
-The prototypes made one rule clear: show the effect before asking somebody to commit.
+“Go back” sounds harmless until the interface shows how much work “back” contains. Priorities changed and versioning is hard to build well, so these did not make it in. One rule came out of them: show the effect before asking somebody to commit.
 
 ## Give email notifications an actual editor
 
-Email notifications needed more than a subject line and textarea. In one day, I built an editor prototype with Markdown, slash commands, schema-aware variables and a Build with AI mode. The message stayed visible while people managed its audience, triggers, schedule, permissions and rules.
-
-```case-video-copy
-title: Variables inside the notification editor
-file: public/case-studies/media/pave/pave-notification-variables.mp4
-poster: /case-studies/media/pave/pave-notification-variables-poster.jpg
-
-The prototype treated variables as part of the document instead of loose merge tags. This recording shows part of that variable flow. The full authoring model did not reach production.
-```
+In one day I built an editor prototype with Markdown, slash commands, schema-aware variables and a Build with AI mode. The message stayed visible while people managed its audience, triggers, schedule and rules.
 
 ```case-video-copy
 title: Building an email notification
 file: public/case-studies/media/pave/pave-notifications-builder.mp4
 poster: /case-studies/media/pave/pave-notifications-builder-poster.jpg
 
-The prototype moves through the editor, variables, commands, AI-assisted writing and the related settings. Most of the richer editor and automation model did not reach the product.
+The prototype editor, with variables, slash commands and AI-assisted writing. Most of it did not reach the product.
 ```
 
-The scope grew because the problem was large. Record events and recurring schedules could both run. Changing the source table reset the recipients, trigger fields and conditions linked to it. Conditions became a nested AND/OR tree. The prototype covered light and dark themes, keyboard behavior, reduced motion and 84 end-to-end checks. For a design prototype, it was robust as hell.
+Then the problem showed its size. Changing the source table reset the recipients, trigger fields and conditions linked to it, and conditions became a nested AND/OR tree. The prototype grew to 84 end-to-end checks.
 
-We did not have the capacity to move all of that into production while other launch work was moving. The richer editor, variables, nested conditions and deeper scheduling were cut. Basic email notifications reached Pave. Most of the authoring system went to scrap.
+We did not have the capacity to build all of that during a launch. Basic email notifications reached Pave. The richer editor, variables, nested conditions and deeper scheduling were cut, and I have no adoption data I can share for what did ship.
 
-I still think that work could have become a stronger product, but we did not ship enough of it to prove that. I do not have reliable portfolio-safe telemetry for the released editor or the notification-creation path, so I cannot use adoption to substantiate this part.
+## Rebrand without breaking launch
 
-## Rebrand the system without breaking launch
+Before Blinq became Pave, the product had been Vibe UI and Flint. Four names in a few months sounds funny until each one leaves colors, type, logos and one-off decisions behind.
 
-By the time Blinq became Pave, the product had already been Vibe UI and Flint. Four names in a few months sounds funny until every name leaves colors, type, logos and one-off decisions behind. The builder, navigation, notifications and landing work were all moving toward launch, so there was no clean time to stop and repaint everything.
-
-Johnny owned the palette, icon direction and wider visual language. My part was making that direction work across the real product: light and dark themes, focus and disabled states, warnings, errors, navigation and the generated app inside the builder.
-
-I asked [Nick Vanselow](https://www.linkedin.com/in/nickvanselow/) for a component analysis before planning the migration. He found Button used in 76 files and 257 Lucide icon uses across 80 icons. I used those numbers to build the Brand Impact Matrix and plan the rollout.
-
-The credit matters. I framed the question and rollout. Nick did the measurement. “I discovered 76 files” sounds better in a portfolio. Nick discovered 76 files.
+Johnny owned the palette, icons and wider visual language. My part was making it work across the real product: light and dark themes, focus and disabled states, warnings, errors, navigation and the generated app inside the builder. [Nick Vanselow](https://www.linkedin.com/in/nickvanselow/) measured the scope for me: Button in 76 files, and 257 uses of 80 Lucide icons. I planned the rollout from his numbers.
 
 ```case-compare
 title: The home page, before and after the rebrand settled
-note: The gradient behind the composer survived every rename. In October it finally went. The full story is in [Pave's new look](/case-studies/pave-new-look/).
+note: The gradient survived every rename until October.
 Before | /case-studies/pave-evidence/rebrand-before-after.webp | Blinq era: a gradient blob behind the composer. The late-September Pave home still used a gradient there. | Before
 After | /case-studies/pave-blueprint/img/home-returning-drawer.webp | October 2026: the blueprint sheet behind the prompt, with one drawer for Recent apps and Templates. | Live
 ```
 
 ## Plan before spending credits
 
-Plan Mode had become common across GenAI platforms, so we needed one too. When I started designing it, I wanted it to work differently. We expected enterprise users to plan a task and then edit the plan itself to get the best result.
-
-I designed Plan Mode around four steps: clarify the request, show the planned work in a sliding panel, let the user edit the Markdown plan and ask for approval before running it. A labeled Plan/Build segmented control replaced icon-only modes. I built `ClarifyCard` to gather missing details. `PlanCard` carried the plan from creation through review and execution. `Approve & Run` made the result clear.
+We expected enterprise users to plan a task and then edit the plan itself. So Plan Mode has four steps: clarify the request, show the plan in a sliding panel, let people edit it as Markdown, and ask for approval before anything runs. A labeled Plan/Build control replaced icon-only modes, and `Approve & Run` says what will happen.
 
 ```case-video-copy
 title: Plan Mode: clarify, review, approve, build
 file: public/case-studies/media/pave/pave-plan-mode.mp4
 poster: /case-studies/media/pave/pave-plan-mode-poster.jpg
 
-The coded interaction shows clarification, a streaming implementation plan, review and the transition into execution. The dashboard, tasks and timings are mock content used to exercise the state model.
+Clarify, review the plan, approve, build. The dashboard and timings are sample content.
 ```
 
-Behind the demo, copy, motion, actions and progress still had to agree. A paused plan should not shimmer as if it is still working.
+Copy, motion, actions and progress had to agree. A paused plan should not shimmer as if it is still working.
 
-## Direct edit: introducing granular change
+## Change one thing at a time
 
-Once Pave could plan and generate, the next problem was clear. Prompting worked well for large changes, but it was clumsy for one exact edit. The first version of Direct Edit was very technical and engineering-led. Joey Cruz allowed users to edit some CSS values directly, but it was not friendly to use.
-
-`Make this heading smaller` should leave the table below it alone.
+Prompting worked for large changes and was clumsy for one exact edit. `Make this heading smaller` should leave the table below it alone. Joey Cruz's first version of Direct Edit already let people change some CSS values, but it was technical and hard to use.
 
 ```case-video-copy
 title: Direct Edit and its interaction catalogue
 file: public/case-studies/media/pave/pave-direct-edit.mp4
 poster: /case-studies/media/pave/pave-direct-edit-poster.jpg
 
-The recording moves from selecting and editing generated UI into the component-aware toolbar, state notes and motion catalogue used for implementation. The product data in the prototype is fabricated.
+Selecting and editing generated UI, then the toolbar, state notes and motion catalogue engineering built from.
 ```
 
-I reviewed more than twelve AI builders and design tools. They kept using the same generic CSS controls for buttons, tables and charts. That felt insufficient. It was flexible in the way a box of loose screws is flexible.
+I reviewed more than twelve AI builders and design tools. Most used the same generic CSS controls for buttons, tables and charts, which is flexible in the way a box of loose screws is flexible. So the selected element decides the controls: text gets text controls, charts get chart controls and templates, and forms, filters and badges get smaller sets that match their job.
 
-I made the selected element the unit of direct editing. Text got text controls. Charts got chart controls and templates. Forms, filters, detail views, badges and metrics got smaller sets of controls that matched their job.
+Every change is staged. Save and Discard appear when there is something to resolve and stay until you choose. AI-generated software already asks people to trust a black box, and an immediate, irreversible edit would have added another.
 
-This reduced the need for people to know in advance how an edit should work. Not everyone is a designer, and even designers can struggle with the right control. A prompt or template could give them a useful starting point.
+Johnny did a visual and UI polish pass. I added the interaction timing, the toolbar and the motion catalogue. One of our principal engineers called the handoff the clearest and easiest-to-navigate deliverable, and almost all of the specification made it into the release.
 
-The next decision was to stage each change. Selecting an element created a clean state. Editing created a dirty state. Save and Discard stayed visible until the person saved or cancelled the change. AI-generated software already asks people to trust a black box. An immediate and irreversible local edit would have added another problem.
+## Explore an inspectable workflow
 
-Johnny completed a visual and UI polish pass for Direct Edit and turned it into something beautiful. I added the interaction timing, component-aware toolbar, motion catalogue and animated icon behavior.
-
-Design and Prompt shared one surface but had different controls. Save and Discard appeared only when there was a real change to resolve. Reduced motion lived in the working prototype so engineering could test it.
-
-During handoff, one of our principal engineers called the Direct Edit handoff the clearest and easiest-to-navigate deliverable. Almost all of the specifications made it into the release. Engineers stopped hunting through my filing system. That mattered more than the code-versus-Figma argument.
-
-## Explore how a workflow might become inspectable
-
-While launch and Direct Edit were moving, we explored what might happen if Pave coordinated work across several systems instead of making one app at a time.
+While Direct Edit was moving, we explored what Pave might look like coordinating several systems instead of making one app at a time: here is what will run, in what order, against which connected systems.
 
 ```case-video-copy
 title: Early workflow concept: from intent to inspectable sequence
 file: public/case-studies/media/pave/pave-workflow-builder.mp4
 poster: /case-studies/media/pave/pave-workflow-builder-poster.jpg
 
-The WIP prototype moves from a workflow request through questions into a visible sequence and connected systems. It is an early product exploration that stayed outside the public launch.
+A work-in-progress prototype. It stayed outside the public launch.
 ```
 
-The flow moved through three representations: conversation, workflow definition, generated application. Chat remained the authoring surface. I kept the diagram deliberately short of a full visual-programming canvas. It used a staged mental model: here is what will run, in what order, against which connected systems.
+Two designers tested an earlier flow, and three routes silently locked after connection errors. The happy path had made the diagram reassuring. The broken path showed it was also a promise: it had to say which step failed, whether earlier work was still valid and whether retrying would duplicate anything. The concept did not ship. Johnny later developed a much better version.
 
-The interaction asked clarifying questions, converted the answers into steps, exposed required connections and allowed revision before a dry run and generation. If the workflow depended on Snowflake and Slack, those dependencies appeared in the definition because “we will sort auth out later” is how demos become archaeological sites.
+## Rebuild navigation around what Pave had become
 
-Two designers tested an earlier flow. Three routes silently locked after connection errors.
+The first Blinq navigation shipped internally, and Pave outgrew it. The product now covered building, app use, permissions, data, publishing and governance, and the shell treated all of it as one long list. Recent apps opened the live app while the side navigation opened the builder.
 
-The happy path had made the diagram reassuring. The broken path revealed that it was also a promise. If the interface showed a staged workflow, it had to explain which step failed, whether earlier work remained valid and whether retrying would duplicate anything.
-
-The workflow concept remained prototype/WIP and unavailable publicly. Later, Johnny Lee developed a much better version, but the early exploration belongs here because it tested how far the product model might stretch.
-
-## Rebuild navigation around the product Pave had become
-
-The first Blinq navigation shipped internally. Pave grew past it soon after.
-
-Recent apps on Home could open a live app while the side navigation sent people to the builder. Content design flagged that “Builder” sounded like internal Quickbase language. Pave now included building, app use, permissions, data, publishing and governance. The shell still treated all of that like one long list.
-
-It looked like sidebar cleanup at first. In practice, each new part of Pave needed a clear place to live.
-
-Before shaping the redesign, I asked [Kevin Rau](https://www.linkedin.com/in/kevindanielrau/) for completion, drop-off, time-to-screen, search, support and enterprise-area usage data. At the time, I used documented friction, Ryan's journey maps and the real permission model instead of a quantitative funnel. Later telemetry supplies a narrow before-and-after read on Share and Publish; it cannot reconstruct the broader discovery research I wanted.
-
-Over three days, I turned five roles - Builder, End User, Admin, Realm Admin and Viewer - into task flows and storyboarded click sequences.
-
-The main routing question was simple:
-
-- Is the question about the application's content? Stay in Build and use chat.
-- Is it about access, data flows, releases or operation? Go to Manage.
-
-Any task that did not fit showed a problem in the information architecture.
-
-That led to a unified top bar, a Build/Manage control and a role-based Manage rail. [Simona Georgieva](https://www.linkedin.com/in/simona-georgieva1/) found a problem in the first version: a new builder who went into permissions or version checks might never return to chat. We kept Manage behind first publish and protected Pave's one reliable wow moment.
+Over three days I turned five roles (Builder, End User, Admin, Realm Admin and Viewer) into task flows and click storyboards. One question sorted the tasks. Is it about the application's content? Stay in Build and use chat. Is it about access, data flows, releases or operation? Go to Manage. Any task that fit neither was a problem in the architecture.
 
 ```case-compare
 title: The builder shell, before and after
-note: Switch between the Pave v1 builder and the Build/Manage model. The header and toggle shipped to production in Phase 1 on July 16, 2026; the complete overview and persona-gated rail remained later-phase work.
-Before | /case-studies/pave-evidence/pave-v1-builder.png | Pave v1: the global rail and split chat/preview model, with every new area added to the same list. | Before
-After | /case-studies/pave-nav/manage-mode-builder-view.webp | The unified header and Build/Manage model. Header and toggle shipped in Phase 1; the full overview and rail stayed exploration. | Phase 1 + later
+note: The header and toggle shipped on July 16, 2026. The full overview and role-based rail did not.
+Before | /case-studies/pave-evidence/pave-v1-builder.png | Pave v1: every new area was added to the same list. | Before
+After | /case-studies/pave-nav/manage-mode-builder-view.webp | One header and a Build/Manage control. The overview and rail shown here stayed exploration. | Phase 1 + later
 ```
+
+[Simona Georgieva](https://www.linkedin.com/in/simona-georgieva1/) found the flaw in the first version: a new builder who wandered into permissions might never come back to chat. We kept Manage behind the first publish.
 
 ### The label fight was the design fight
 
-Emma Townsend and [Eva Miranda](https://www.linkedin.com/in/eva-miranda-23a570111/?skipRedirect=true) proposed `Chat | Settings`. That was reasonable. Chat is where people build, and Settings is familiar.
+Emma Townsend and [Eva Miranda](https://www.linkedin.com/in/eva-miranda-23a570111/?skipRedirect=true) proposed `Chat | Settings`. That was reasonable: chat is where people build, and Settings is familiar. I argued for `Build | Manage`. Settings sounded like minor preferences, and this side already held data, users, permissions, versions and billing. Chat is a tool and Settings is a destination. Build and Manage are two things you do to the same app.
 
-I argued for `Build | Manage`. Settings sounded like minor preferences, but this side of Pave already held data, users, permissions, versions and billing. Workflow ideas also pointed toward more operational work. Chat is a tool. Settings is a destination. Build and Manage are two actions on the same app.
+The July 16 release used Build/Manage. It brought the unified header, grouped actions, an overlay flyout and a less cluttered sidebar. The Command Center, the role-based Manage rail and the wider administration plane did not ship. Ryan signed off on the direction, and [Kevin Rau](https://www.linkedin.com/in/kevindanielrau/) made it P0. Johnny led design QA for a separate visual refresh of the sidebar, which [Swapnil Mittal](https://www.linkedin.com/in/swapnil-mittal/) planned.
 
-The July 16 production release used Build/Manage. The meeting that settled it is not in the written record. I can show the reasoning and the result, but I will not invent the final speech.
-
-Other decisions followed the same pattern:
-
-- Manage stayed unavailable until first publish.
-- Published apps kept the canvas. Pave moved to a low-priority footer chip.
-- End users saw “your apps,” not “your projects,” because access was granted per app.
-- Theme switching stayed reachable. From June 1 through September 11, 2026, 9% of builders opened theme settings. An open does not prove a theme change.
-- Publish versus Share was an agreed A/B-test proposal, not a completed result. There was no holdout or legacy-navigation toggle in the observed release period.
-
-Ryan signed off on the direction. Kevin made the redesign P0, an Approved branch was cut for engineering and QA continued through release.
-
-The July 16 Phase 1 production release included the unified header, Build/Manage control, grouped header actions, overlay navigation flyout and a less cluttered sidebar.
-
-Phase 1 did not include the Command Center, role-based Manage rail or the wider administration and governance plane. Johnny led design QA for a separate visual refresh of the same sidebar, and [Swapnil Mittal](https://www.linkedin.com/in/swapnil-mittal/) planned its implementation.
-
-## What the navigation measurement could show
-
-I wrote the measurement plan on July 23, after the July 16 release. It proposed checking orientation, findability, Share, publishing and live-app use after shipping. The portfolio-safe read is narrower: weekly active users who clicked Share or published. It does not measure task success, satisfaction or revenue.
+## What the navigation numbers can show
 
 ![Weekly Pave Share and Publish rates from June 8 through September 11, 2026. Share begins at 0.1%, 0.1%, and 0.2%; rises to 1.2% and 1.9% before the July 16 header release; reaches 3.3% in its release week, 7.8% the following week, and remains around 10–12% from July 27 through September 11. Publish remains within 19–27%.](/case-studies/pave-evidence/pave-nav-share-publish-rate-weekly.svg)
 
-Source: Pave product telemetry. This chart uses rates only; absolute counts remain outside the portfolio.
+Weekly active users who clicked Share went from 0.1–0.2% in June to 3.3% in the release week, 7.8% the week after, then roughly 10–12% through September 11. Publish stayed between 19% and 27%, with no clear sustained increase.
 
-The first June 8 bucket is partial because the Share-click event began on June 14. The first three recorded weekly buckets were 0.1–0.2%, then 1.2% and 1.9% immediately before the header release. The Share-click rate was 3.3% in the header-release week. It was 7.8% after the July 23–24 builder changes, then held at roughly 10–12% for six complete weeks and the partial week ending September 11.
-
-Publish stayed within roughly 19–27%, without a clear sustained increase. The increase in Share clicks coexists with that null result; it does not establish why either action changed.
-
-This is a before-and-after read, not a causal result. The header and IA were my navigation work; the following builder prominence changes and Simona's August Share V2 dialog were separate releases in the same period. An August timestamp-repair issue lowers confidence in the August 10 and August 17 buckets, and the final September week is partial. The tracking plan calls people first observed in the available telemetry after July 16 “new”; that does not prove they were first-time Pave users.
-
-My favorite unshipped artifact was the Command Center. I would cut it. It repeated the overview cards and needed a grand name to justify the repeat.
-
-The navigation work is a useful ending because it includes the problems that came before it. Build and Manage only make sense after the builder, versions, planning and editing exist. The concept work also tested what the product might need next. The final shell caught up with what Pave had become.
+This is a before-and-after read, not a causal result. Other builder changes and Simona's August Share V2 dialog shipped in the same period, the first and last weeks are partial, and a timestamp repair lowers confidence in the weeks of August 10 and 17. The chart uses rates only and says nothing about task success or satisfaction.
 
 ## Give the front door a blueprint
 
-By late September the builder had caught up with what Pave was. The front door hadn't. Home still had a gradient blob behind the prompt, and sign-in and error pages ran on four unrelated visual styles across 48 surfaces, including a bare framework "Not Found".
+By late September the builder had caught up with what Pave was. The front door hadn't. I replaced the gradient behind the prompt with a drafting sheet whose cells draw what Pave builds, and it went live for every user on October 15, 2026. Austin Colcord engineered it; I designed, specified and audited it.
 
-I replaced the blob with a drafting sheet whose cells draw blueprints of what Pave builds: tables, forms, workflows, connectors and portals. It went from a new brief to live for every Pave user in 17 days, on 15 Oct 2026, and the Quickbase web team shipped it on the marketing site the next day. Austin Colcord engineered the product version; I designed, specified and audited it.
-
-```case-compare
-title: Website, sign-in and home on one sheet
-note: The three surfaces that shared the blueprint when it launched on 15 and 16 Oct 2026.
-Website | /case-studies/pave-blueprint/img/marketing-pave-hero-1440.jpg | The quickbase.com/pave hero at launch on 16 Oct 2026, built by the web team from my package.
-Sign-in | /case-studies/pave-blueprint/img/pave-signin-welcome-1440.jpg | Where "Sign in" lands inside the product. | Live
-Home | /case-studies/pave-blueprint/img/home-returning-drawer.webp | The home page for a returning builder. | Live
-```
-
-[Read Pave's new look](/case-studies/pave-new-look/) for the blueprint and the light mode redesign that shipped with it: the exploration, the audits, the surface layers and the handoff.
+[Pave's new look](/case-studies/pave-new-look/) covers the blueprint and the light mode redesign that shipped with it.
 
 ## In short
 
-An engineer-built chat-and-iframe demo became Pave and launched publicly in seven months. What carried it was the same habit every time: design the state model in running code, show the effect before asking anyone to commit, and hand engineering something they could build from instead of a deck to interpret. The navigation numbers are a narrow before-and-after read. The product is the better evidence.
-
-[Pave's new look](/case-studies/pave-new-look/) is the October chapter: the blueprint home and light mode, shipped in 20 days.
+An engineer-built chat-and-iframe demo became Pave and launched publicly in seven months. What carried it was the same habit every time: design the state model in running code, show the effect before asking anyone to commit, and hand engineering something they could build from.
 
 ## Related work
 
-[Pave loading system](/case-studies/pave-loading-animation/) documents the fixed-pixel build-wait and agent-status prototype that moved through flag-gated, default-off engineering drafts. Its rollout remains unverified.
+[Pave loading system](/case-studies/pave-loading-animation/) is the build-wait and agent-status prototype.
 
-[Designing trust into Quickbase Pipelines](/case-studies/pipelines/) shows the same concern for inspectable AI work in an enterprise automation domain.
+[Quickbase Pipelines](/case-studies/pipelines/) applies the same concern to enterprise automation.
 
-[Untangling Connection Central](/case-studies/connection-central/) shows how I used research and scope cuts to make another integrations surface easier to inspect.
+[Connection Central](/case-studies/connection-central/) uses research and scope cuts on another integrations surface.
